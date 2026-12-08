@@ -1,4 +1,4 @@
-# GymTrainer
+﻿# GymTrainer
 
 Aplicação de treinos em português, pensada para consulta pelo celular durante a academia. Usa Next.js com App Router, React, TypeScript e Tailwind CSS.
 
@@ -26,7 +26,7 @@ Abra [localhost:3000](http://localhost:3000). Para verificar o código, execute 
 ## Atualizar a ficha
 
 - Edite os dias, grupos, exercícios, séries e durações em [src/data/weekly-workouts.ts](src/data/weekly-workouts.ts). A lista segue a ordem de segunda a domingo. As três páginas consultam esses dados.
-- Para adicionar uma foto, coloque o JPEG em [public/exercises](public/exercises) e associe o nome exato do exercício ao nome do arquivo, sem a extensão, em [src/data/exercise-photos.ts](src/data/exercise-photos.ts). As fotos da ficha vêm do [Free Exercise DB](https://github.com/yuhonas/free-exercise-db).
+- Para adicionar uma foto, coloque o JPEG em [public/exercises](public/exercises) e associe o nome exato do exercício ao nome do arquivo, sem a extensão, em [src/data/exercise-photos.ts](src/data/exercise-photos.ts). As fotos vêm do [Free Exercise DB](https://github.com/yuhonas/free-exercise-db), com exceção do leg press horizontal, ilustrado com um quadro do [vídeo do CDC em domínio público](https://commons.wikimedia.org/wiki/File:Muscle_Strengthening_at_the_Gym_-_Seated_Leg_Press.webm).
 - A seleção do treino por data e a alternância A/B ficam em [workout-for-date.tsx](src/components/workouts/workout-for-date.tsx). As rotas estão em [src/app](src/app) e os componentes compartilhados em [src/components](src/components).
 
 ## Publicar pelo navegador

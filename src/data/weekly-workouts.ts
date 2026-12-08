@@ -31,9 +31,9 @@ export const weeklyWorkouts: { day: string; title: string; groups: WorkoutGroup[
         title: "Semana A (Quadríceps)",
         duration: "35–45 min",
         items: [
-          ["Hack", "3×12"],
-          ["Leg press", "3×12"],
-          ["Cadeira extensora", "3×12"],
+          ["Leg press horizontal", "3×12"],
+          ["Leg press 45°", "3×12"],
+          ["Cadeira extensora", "3× (8 cada perna + 12 bilateral)"],
           ["Cadeira adutora", "3×12"],
           ["Panturrilha", "2×12"],
         ],
@@ -61,7 +61,7 @@ export const weeklyWorkouts: { day: string; title: string; groups: WorkoutGroup[
         items: [
           ["Puxada alta frontal", "3×10–12"],
           ["Cavalinho com pegada neutra", "3×10–12"],
-          ["Cavalinho com outra pegada", "3×10–12"],
+          ["Cavalinho com pegada aberta", "3×10–12"],
           ["Rosca com halteres", "3×10–12"],
           ["Rosca martelo com halteres", "3×10–12"],
           ["Tríceps na polia com corda", "3×10–12"],
