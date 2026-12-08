@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GymTrainer
 
-## Getting Started
+Aplicação de treinos em português, pensada para consulta pelo celular durante a academia. Usa Next.js com App Router, React, TypeScript e Tailwind CSS.
 
-First, run the development server:
+## Páginas
 
-```bash
+| Rota | O que você encontra |
+| --- | --- |
+| `/` | Treino de hoje pela data local do aparelho, com exercícios, séries, repetições e fotos disponíveis. |
+| `/calendario` | Calendário navegável por mês. Toque em um dia para consultar o treino ou em **Hoje** para voltar à data atual. |
+| `/exercicios` | Ficha semanal com um card expansível para cada dia, incluindo as duas opções de terça-feira e o descanso de domingo. |
+
+A semana iniciada em 7 de dezembro de 2026 é a referência do ciclo de pernas. A terça de 8/12 corresponde ao treino A (quadríceps), a de 15/12 ao treino B (posterior) e a de 22/12 volta ao A. A alternância segue entre meses e anos.
+
+## Rodar localmente
+
+Com Node.js 24 e npm instalados, execute na pasta que contém o `package.json`:
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [localhost:3000](http://localhost:3000). Para verificar o código, execute `npm run lint`. Para testar a versão de produção, execute `npm run build` e depois `npm start`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Atualizar a ficha
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Edite os dias, grupos, exercícios, séries e durações em [src/data/weekly-workouts.ts](src/data/weekly-workouts.ts). A lista segue a ordem de segunda a domingo. As três páginas consultam esses dados.
+- Para adicionar uma foto, coloque o JPEG em [public/exercises](public/exercises) e associe o nome exato do exercício ao nome do arquivo, sem a extensão, em [src/data/exercise-photos.ts](src/data/exercise-photos.ts). As fotos da ficha vêm do [Free Exercise DB](https://github.com/yuhonas/free-exercise-db).
+- A seleção do treino por data e a alternância A/B ficam em [workout-for-date.tsx](src/components/workouts/workout-for-date.tsx). As rotas estão em [src/app](src/app) e os componentes compartilhados em [src/components](src/components).
 
-## Learn More
+## Publicar pelo navegador
 
-To learn more about Next.js, take a look at the following resources:
+Para preparar um ZIP atualizado no Windows, execute este comando na raiz do projeto:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+tar.exe -a -cf GymTrainer-Vercel.zip src public package.json package-lock.json next.config.ts tsconfig.json eslint.config.mjs README.md
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Entre na sua conta e arraste o ZIP para o [Vercel Drop](https://vercel.com/drop). Quando o build terminar, abra o endereço de produção exibido pela Vercel.
