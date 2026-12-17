@@ -10,9 +10,9 @@ function tuesdayGroup(date: Date) {
   return Math.abs(weeks % 2);
 }
 
-type WorkoutProps = { date: Date; layout?: "home" | "agenda" };
+type WorkoutProps = { date: Date; layout?: "home" | "agenda"; canLog?: boolean };
 
-export function WorkoutForDate({ date, layout = "home" }: WorkoutProps) {
+export function WorkoutForDate({ date, layout = "home", canLog = layout === "home" }: WorkoutProps) {
   const agenda = layout === "agenda";
   const weekday = date.getDay();
   const workout = weeklyWorkouts[(weekday + 6) % 7];
@@ -64,12 +64,12 @@ export function WorkoutForDate({ date, layout = "home" }: WorkoutProps) {
                 </>
               );
               return (
-                <li key={exercise} className={agenda ? "flex items-center gap-4 py-3" : undefined}>
-                  {agenda ? content : (
+                <li key={exercise} className={agenda && !canLog ? "flex items-center gap-4 py-3" : agenda ? "py-2" : undefined}>
+                  {canLog ? (
                     <ExerciseLog key={date.toDateString()} date={date} exercise={exercise} prescription={prescription}>
                       {content}
                     </ExerciseLog>
-                  )}
+                  ) : content}
                 </li>
               );
             })}
