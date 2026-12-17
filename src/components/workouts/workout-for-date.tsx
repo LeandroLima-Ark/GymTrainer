@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ExerciseLog } from "./exercise-log";
 import { weeklyWorkouts } from "@/data/weekly-workouts";
 import { exercisePhotos } from "@/data/exercise-photos";
 
@@ -41,11 +42,11 @@ export function WorkoutForDate({ date, layout = "home" }: WorkoutProps) {
       {groups.map((group) => (
         <div key={group.title} className={agenda ? "border-t border-slate-800 px-4 sm:px-6" : "mb-6"}>
           {group.title && !(agenda && weekday === 2) && <h3 className={agenda ? "pt-4 text-base font-semibold" : "mb-3 font-semibold"}>{group.title}{group.duration && ` · ${group.duration}`}</h3>}
-          <ul className={agenda ? "divide-y divide-slate-800" : "grid gap-3 sm:grid-cols-2"}>
+          <ul className={agenda ? "divide-y divide-slate-800" : "grid items-start gap-3 sm:grid-cols-2"}>
             {group.items.map(([exercise, prescription]) => {
               const photo = exercisePhotos[exercise];
-              return (
-                <li key={exercise} className={agenda ? "flex items-center gap-4 py-3" : "flex items-center gap-4 overflow-hidden rounded-xl border border-slate-700 bg-slate-900 p-3"}>
+              const content = (
+                <>
                   {photo && (
                     <Image
                       src={`/exercises/${photo}.jpg`}
@@ -56,10 +57,19 @@ export function WorkoutForDate({ date, layout = "home" }: WorkoutProps) {
                       className={agenda ? "h-auto w-16 shrink-0 rounded-lg" : "h-auto w-24 shrink-0 rounded-lg sm:w-28"}
                     />
                   )}
-                  <div>
-                    <p className="font-semibold">{exercise}</p>
-                    <p className="mt-1 text-sm text-slate-300">{prescription}</p>
-                  </div>
+                  <span>
+                    <span className="block font-semibold">{exercise}</span>
+                    <span className="mt-1 block text-sm text-slate-300">{prescription}</span>
+                  </span>
+                </>
+              );
+              return (
+                <li key={exercise} className={agenda ? "flex items-center gap-4 py-3" : undefined}>
+                  {agenda ? content : (
+                    <ExerciseLog key={date.toDateString()} date={date} exercise={exercise} prescription={prescription}>
+                      {content}
+                    </ExerciseLog>
+                  )}
                 </li>
               );
             })}
