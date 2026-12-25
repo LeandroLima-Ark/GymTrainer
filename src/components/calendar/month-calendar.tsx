@@ -1,9 +1,14 @@
+import { dateKey } from "@/lib/logs";
+import { useJournal } from "@/components/workouts/log-provider";
+
 const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const monthFormat = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
 
 type CalendarProps = { date: Date; today: Date; onSelect: (date: Date) => void };
 
 export function MonthCalendar({ date, today, onSelect }: CalendarProps) {
+  const { logs } = useJournal();
+  const recordedDays = new Set(Object.values(logs).map(log => log.date));
   const year = date.getFullYear();
   const month = date.getMonth();
   const firstWeekday = new Date(year, month, 1).getDay();
@@ -37,19 +42,24 @@ export function MonthCalendar({ date, today, onSelect }: CalendarProps) {
             <tr key={week}>
               {weekdays.map((weekday, column) => {
                 const day = week * 7 + column - firstWeekday + 1;
+                const selectedDate = new Date(year, month, day);
+                const recorded = recordedDays.has(dateKey(selectedDate));
+                const status = recorded ? "Com registros" : column === 0 ? "Descanso" : "Previsto";
                 return (
                   <td key={weekday} className="py-0.5">
                     {day >= 1 && day <= lastDay && (
                       <button
                         type="button"
-                        aria-label={day + " de " + monthFormat.format(date)}
+                        aria-label={day + " de " + monthFormat.format(date) + ", " + status}
                         aria-current={year === today.getFullYear() && month === today.getMonth() && day === today.getDate() ? "date" : undefined}
                         aria-pressed={day === date.getDate()}
                         aria-controls="selected-workout"
-                        onClick={() => onSelect(new Date(year, month, day))}
+                        onClick={() => onSelect(selectedDate)}
                         className="relative inline-grid h-11 w-full max-w-11 place-items-center rounded-full font-medium text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-white aria-[current=date]:after:absolute aria-[current=date]:after:bottom-1 aria-[current=date]:after:size-1 aria-[current=date]:after:rounded-full aria-[current=date]:after:bg-current aria-pressed:bg-slate-100 aria-pressed:font-bold aria-pressed:text-slate-950"
                       >
                         {day}
+                        {recorded && <span aria-hidden="true" className="absolute right-0 top-0 text-xs">✓</span>}
+                        {!recorded && column === 0 && <span aria-hidden="true" className="absolute right-0 top-0 text-xs">–</span>}
                       </button>
                     )}
                   </td>
@@ -59,6 +69,7 @@ export function MonthCalendar({ date, today, onSelect }: CalendarProps) {
           ))}
         </tbody>
       </table>
+      <p className="mt-2 text-center text-xs text-slate-300">✓ Com registros　 – Descanso</p>
     </div>
   );
 }

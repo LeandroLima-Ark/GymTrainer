@@ -1,0 +1,108 @@
+import { useState } from "react";
+import { downloadBackup, mergeLogs, parseBackup, readLegacy } from "@/lib/backup";
+import { describeRow, displayDate, rowLabel, type Logs } from "@/lib/logs";
+
+type Props = { logs: Logs; disabled: boolean; restore: (changes: Logs) => Promise<void> };
+
+export function BackupPanel({ logs, disabled, restore }: Props) {
+  const [preview, setPreview] = useState<Logs>();
+  const [replace, setReplace] = useState<boolean>();
+  const [message, setMessage] = useState("");
+
+  function review(records: Logs, skipped: string[] = []) {
+    setReplace(undefined);
+    setPreview(records);
+    setMessage(skipped.length ? "Confira os registros sem correspondência, mantidos no navegador: " + skipped.join(", ") : "");
+  }
+
+  const changes: Logs = {};
+  const conflicts: string[] = [];
+  for (const [key, incoming] of Object.entries(preview ?? {})) {
+    const current = logs[key];
+    if (!current) {
+      changes[key] = incoming;
+      continue;
+    }
+    const result = mergeLogs(current, incoming, replace === true);
+    if (result.conflict) conflicts.push(key);
+    if (JSON.stringify(result.log) !== JSON.stringify(current)) changes[key] = result.log;
+  }
+  const count = Object.keys(changes).length;
+
+  return (
+    <div className="space-y-3">
+      <button className="min-h-11 rounded-lg bg-slate-700 px-3" onClick={() => downloadBackup(logs)}>
+        Exportar JSON
+      </button>
+      <fieldset disabled={disabled} className="grid min-w-0 gap-3 disabled:opacity-60">
+        <button className="min-h-11 rounded-lg border border-slate-600" onClick={() => {
+          try {
+            const result = readLegacy(localStorage);
+            review(result.logs, result.skipped);
+          } catch {
+            setPreview(undefined);
+            setMessage("Não foi possível ler os registros deste navegador.");
+          }
+        }}>Revisar registros antigos deste navegador</button>
+        <label>Restaurar arquivo JSON
+          <input type="file" accept=".json,application/json" className="block w-full py-2 file:mr-2 file:rounded file:bg-slate-700 file:p-2"
+            onChange={async event => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              event.target.value = "";
+              try {
+                review(parseBackup(await file.text()));
+              } catch {
+                setPreview(undefined);
+                setMessage("Arquivo incompleto, inválido ou com registros duplicados. Nenhuma alteração foi feita.");
+              }
+            }} />
+        </label>
+        {preview && (
+          <>
+            <p>{count} registro(s) para importar. {conflicts.length} conflito(s).</p>
+            <div className="max-h-64 space-y-3 overflow-y-auto">
+              {Array.from(new Set([...conflicts, ...Object.keys(changes)])).map(key => {
+                const incoming = preview[key];
+                const current = logs[key];
+                return (
+                  <div key={key} className="border-t border-slate-700 pt-2">
+                    <strong>{displayDate(incoming.date)} · {incoming.exercise.name}</strong>
+                    {current && <p>Atual — {current.rows.map(row => describeRow(row, current.exercise)).join(" / ")}</p>}
+                    {incoming.rows.map((row, index) => (
+                      <p key={index}>{rowLabel(incoming.exercise, index)} — {describeRow(row, incoming.exercise)}</p>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+            {!!conflicts.length && (
+              <fieldset className="grid gap-2">
+                <legend>Para todos os conflitos</legend>
+                {[false, true].map(option => (
+                  <label key={String(option)} className="py-1">
+                    <input type="radio" name="conflict" checked={replace === option} onChange={() => setReplace(option)} />
+                    {option ? " Usar os valores da cópia" : " Manter os valores da conta"}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            <button className="min-h-11 rounded-lg bg-white text-slate-950 disabled:opacity-50"
+              disabled={!count || (!!conflicts.length && replace === undefined)}
+              onClick={async () => {
+                try {
+                  await restore(changes);
+                  setPreview(undefined);
+                  setMessage("Importação concluída. Os registros originais do navegador foram preservados.");
+                } catch {
+                  setMessage("Falha na importação. Verifique a conexão e recarregue os dados antes de tentar de novo.");
+                }
+              }}>Confirmar importação</button>
+            <button className="min-h-11" onClick={() => setPreview(undefined)}>Fechar prévia</button>
+          </>
+        )}
+      </fieldset>
+      <p role="status" className="break-words">{message}</p>
+    </div>
+  );
+}

@@ -28,9 +28,9 @@ export default function WorkoutsPage() {
                     </h3>
                   )}
                   <ul className="divide-y divide-slate-800 border-t border-slate-700">
-                    {group.items.map(([exercise, prescription]) => (
-                      <li key={exercise} className="flex items-baseline justify-between gap-3 py-2 text-sm">
-                        <span>{exercise}</span>
+                    {group.items.map(({ id, name, prescription }) => (
+                      <li key={id} className="flex items-baseline justify-between gap-3 py-2 text-sm">
+                        <span>{name}</span>
                         <span className="max-w-[45%] shrink-0 text-right tabular-nums text-slate-300">
                           {prescription}
                         </span>

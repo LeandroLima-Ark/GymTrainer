@@ -1,37 +1,24 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import { unitLabels } from "@/data/weekly-workouts";
+import { completed, describeRow, displayDate, previousLog, rowLabel, type Log, type Row } from "@/lib/logs";
+import { useJournal } from "./log-provider";
 
 type FieldProps = {
-  storageKey: string;
   label: string;
+  value: number | null;
   decimal?: boolean;
+  onChange: (value: number | null) => void;
 };
 
-function LogField({ storageKey, label, decimal = false }: FieldProps) {
-  const [value, setValue] = useState(() => {
-    try {
-      return localStorage.getItem(storageKey) ?? "";
-    } catch {
-      return "";
-    }
-  });
-  const [error, setError] = useState("");
-
-  function update(input: string) {
-    setValue(input);
-    const valid = decimal ? /^\d+(?:[.,]\d+)?$/ : /^\d+$/;
-    if (input && !valid.test(input)) {
-      setError(decimal ? "Use um valor como 12,5." : "Use um número inteiro.");
-      return;
-    }
-    try {
-      if (input) localStorage.setItem(storageKey, input);
-      else localStorage.removeItem(storageKey);
-      setError("");
-    } catch {
-      setError("O navegador não conseguiu salvar este valor.");
-    }
+function LogField({ label, value, decimal, onChange }: FieldProps) {
+  const [draft, setDraft] = useState<string>();
+  const text = draft ?? (value === null ? "" : String(value).replace(".", ","));
+  const pattern = decimal ? /^\d+(?:[.,]\d+)?$/ : /^\d+$/;
+  function valid(input: string) {
+    const number = Number(input.replace(",", "."));
+    return !input || (pattern.test(input) && Number.isFinite(number) && (decimal || Number.isSafeInteger(number)));
   }
 
   return (
@@ -41,27 +28,35 @@ function LogField({ storageKey, label, decimal = false }: FieldProps) {
         className="mt-1 block min-h-11 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 text-base text-white"
         type="text"
         inputMode={decimal ? "decimal" : "numeric"}
-        value={value}
-        aria-invalid={Boolean(error)}
-        onChange={(event) => update(event.target.value)}
+        value={text}
+        aria-invalid={!valid(text)}
+        onChange={event => {
+          const input = event.target.value;
+          setDraft(input);
+          if (valid(input)) onChange(input ? Number(input.replace(",", ".")) : null);
+        }}
+        onBlur={() => { if (valid(text)) setDraft(undefined); }}
       />
-      {error && <span role="status">{error}</span>}
+      {!valid(text) && <span role="status">{decimal ? "Use um valor como 12,5." : "Use um número inteiro."}</span>}
     </label>
   );
 }
 
-type LogProps = { date: Date; exercise: string; prescription: string; children: ReactNode };
-
-export function ExerciseLog({ date, exercise, prescription, children }: LogProps) {
+type LogProps = { log: Log; children: ReactNode };
+export function ExerciseLog({ log, children }: LogProps) {
+  const { exercise, rows } = log;
+  const { logs, update } = useJournal();
   const [open, setOpen] = useState(false);
+  const [showWeight, setShowWeight] = useState(false);
+  const [copyCount, setCopyCount] = useState(0);
   const panelId = useId();
-  const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()].join("-");
-  const prefix = `gymtrainer:sets:v1:${day}:${exercise}`;
-  const setCount = Number(prescription.match(/^(\d+)×/)?.[1] ?? 1);
-  const phases = prescription.includes("bilateral") ? ["Perna esquerda", "Perna direita", "Bilateral"] : [""];
-  let measure = "Repetições";
-  if (/\bmin\b/.test(prescription)) measure = "Minutos";
-  else if (/\d\s*s\b|segundos/.test(prescription)) measure = "Segundos";
+  const previous = previousLog(logs, log);
+  const weightVisible = exercise.unit === "reps" || showWeight || rows.some(row => row.kg !== null);
+  const progress = completed(log);
+
+  function change(index: number, values: Partial<Row>) {
+    update?.({ ...log, rows: rows.map((row, i) => i === index ? { ...row, ...values } : row) });
+  }
 
   return (
     <div className="rounded-xl border border-slate-700 bg-slate-900">
@@ -69,32 +64,41 @@ export function ExerciseLog({ date, exercise, prescription, children }: LogProps
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={`${open ? "Fechar registro" : "Registrar"} — ${exercise}`}
+        aria-label={`${open ? "Fechar registro" : "Registrar"} — ${exercise.name}, ${progress} de ${exercise.sets} séries`}
         onClick={() => setOpen(!open)}
         className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-xl p-3 text-left focus-visible:outline-2 focus-visible:outline-white"
       >
         {children}
-        <span className="ml-auto shrink-0 rounded-lg bg-slate-800 px-2 py-1 text-xs font-semibold">{open ? "Fechar" : "Registrar"}</span>
+        <span className="ml-auto shrink-0 text-center text-xs">
+          <span className="block rounded-lg bg-slate-800 px-2 py-2 font-semibold">{open ? "Fechar" : "Registrar"}</span>
+          <span className="mt-1 block text-slate-300">{progress} de {exercise.sets} séries</span>
+        </span>
       </button>
       <div hidden={!open} id={panelId} className="space-y-4 border-t border-slate-700 p-3">
-        {Array.from({ length: setCount }, (_, index) => (
-          <fieldset key={index} className="min-w-0 space-y-2">
-            <legend className="font-semibold">Série {index + 1}</legend>
-            {phases.map((phase) => {
-              const row = `${prefix}:${index}:${phase}`;
-              return (
-                <div key={phase}>
-                  {phase && <p className="mb-1 text-sm">{phase}</p>}
-                  <div className="grid grid-cols-2 gap-3">
-                    <LogField storageKey={`${row}:kg`} label="Carga (kg)" decimal />
-                    <LogField storageKey={`${row}:${measure}`} label={measure} />
-                  </div>
-                </div>
-              );
-            })}
+        {previous && (
+          <div className="rounded-lg bg-slate-950 p-3 text-sm text-slate-300">
+            <p className="mb-1 font-semibold text-white">Última sessão · {displayDate(previous.date)}</p>
+            {previous.rows.map((row, i) => (
+              <p key={i}>{rowLabel(previous.exercise, i)} — {describeRow(row, previous.exercise)}</p>
+            ))}
+            {previous.rows.some((row, i) => row.kg !== null && rows[i]?.kg === null) && (
+              <button type="button" className="min-h-11 text-white underline" onClick={() => {
+                update?.({ ...log, rows: rows.map((row, i) => ({ ...row, kg: row.kg ?? previous.rows[i]?.kg ?? null })) });
+                setCopyCount(count => count + 1);
+              }}>Usar carga anterior nos campos vazios</button>
+            )}
+          </div>
+        )}
+        {!weightVisible && <button className="min-h-11 text-sm underline" onClick={() => setShowWeight(true)}>Adicionar carga</button>}
+        {rows.map((row, index) => (
+          <fieldset key={index} className="min-w-0">
+            <legend className="mb-1 font-semibold">{rowLabel(exercise, index)}</legend>
+            <div className={weightVisible ? "grid grid-cols-2 gap-3" : "grid"}>
+              {weightVisible && <LogField key={copyCount} label="Carga (kg)" value={row.kg} decimal onChange={kg => change(index, { kg })} />}
+              <LogField label={unitLabels[exercise.unit]} value={row.amount} onChange={amount => change(index, { amount })} />
+            </div>
           </fieldset>
         ))}
-        <p className="text-xs text-slate-400">Salvamento automático neste navegador.</p>
       </div>
     </div>
   );

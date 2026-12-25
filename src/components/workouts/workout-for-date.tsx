@@ -1,75 +1,97 @@
 import Image from "next/image";
-import { ExerciseLog } from "./exercise-log";
-import { weeklyWorkouts } from "@/data/weekly-workouts";
+import { workoutForDate, type Exercise } from "@/data/weekly-workouts";
 import { exercisePhotos } from "@/data/exercise-photos";
-
-function tuesdayGroup(date: Date) {
-  // Week A starts Monday, December 7, 2026. Compare civil dates across DST.
-  const calendarDay = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-  const weeks = Math.floor((calendarDay - Date.UTC(2026, 11, 7)) / (7 * 86400000));
-  return Math.abs(weeks % 2);
-}
+import { blankLog, dateKey, describeRow, rowLabel, type Log } from "@/lib/logs";
+import { ExerciseLog } from "./exercise-log";
+import { useJournal } from "./log-provider";
 
 type WorkoutProps = { date: Date; layout?: "home" | "agenda"; canLog?: boolean };
 
+function ExerciseSummary({ exercise, compact }: { exercise: Exercise; compact: boolean }) {
+  const photo = exercisePhotos[exercise.id];
+  return (
+    <>
+      {photo && (
+        <Image
+          src={`/exercises/${photo}.jpg`}
+          alt=""
+          width={112}
+          height={88}
+          sizes={compact ? "64px" : "(min-width: 640px) 96px, 76px"}
+          className={compact ? "h-auto w-16 shrink-0 rounded-lg" : "h-auto w-19 shrink-0 rounded-lg sm:w-24"}
+        />
+      )}
+      <span className="min-w-0 break-words">
+        <span className="block font-semibold">{exercise.name}</span>
+        <span className="mt-1 block text-sm text-slate-300">{exercise.prescription}</span>
+      </span>
+    </>
+  );
+}
+
+function RecordedSets({ log }: { log: Log }) {
+  return (
+    <li className="py-3">
+      <div className="flex items-center gap-3"><ExerciseSummary exercise={log.exercise} compact /></div>
+      <ul className="mt-2 text-sm text-slate-300">
+        {log.rows.map((row, i) => (
+          <li key={i} className="flex flex-wrap justify-between gap-1 py-1">
+            <span>{rowLabel(log.exercise, i)}</span>
+            <strong>{describeRow(row, log.exercise)}</strong>
+          </li>
+        ))}
+      </ul>
+    </li>
+  );
+}
+
 export function WorkoutForDate({ date, layout = "home", canLog = layout === "home" }: WorkoutProps) {
+  const { logs, update } = useJournal();
   const agenda = layout === "agenda";
-  const weekday = date.getDay();
-  const workout = weeklyWorkouts[(weekday + 6) % 7];
-  const groups = weekday === 2 ? [workout.groups[tuesdayGroup(date)]] : workout.groups;
+  const day = dateKey(date);
+  const workout = workoutForDate(date);
+  const records = Object.values(logs).filter(log => log.date === day);
+  const history = !canLog && records.length > 0;
+  const title = history ? records.find(log => log.title)?.title || "Treino registrado" : workout.title;
+  const plannedIds = workout.groups.flatMap(group => group.items.map(item => item.id));
+  const extra = records.filter(log => !plannedIds.includes(log.exercise.id));
 
   return (
     <section className={agenda ? "overflow-hidden rounded-3xl border border-slate-800 bg-slate-900" : "mx-auto max-w-3xl"}>
-      {agenda ? (
-        <header className="flex items-center gap-4 bg-linear-to-br from-slate-800 to-slate-900 p-5 sm:p-6">
-          <div aria-hidden="true" className="flex size-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-slate-100 text-slate-950">
-            <span className="text-xs font-bold uppercase tracking-wider">{date.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}</span>
-            <span className="text-3xl leading-none font-semibold">{date.getDate()}</span>
-          </div>
-          <div aria-live="polite">
-            <p className="text-sm text-slate-300">{workout.day}<span className="sr-only">, {date.toLocaleDateString("pt-BR")}</span></p>
-            <h2 className="text-xl leading-tight font-semibold tracking-tight sm:text-2xl">{weekday === 2 ? groups[0].title : workout.title}</h2>
-            <p className="text-sm text-slate-300">{workout.duration ?? groups[0]?.duration}</p>
-          </div>
-        </header>
-      ) : (
-      <header className="mb-6 text-center">
+      <header aria-live="polite" className={agenda ? "bg-linear-to-br from-slate-800 to-slate-900 p-5" : "mb-6 text-center"}>
         <p className="text-sm text-slate-300">{workout.day} · {date.toLocaleDateString("pt-BR")}</p>
-        <h2 className="mt-1 text-2xl font-semibold">{workout.title}</h2>
-        {workout.duration && <p className="mt-1 text-slate-300">{workout.duration}</p>}
+        <h2 className="mt-1 text-2xl font-semibold tracking-tight">{title}</h2>
+        <p className="mt-1 text-sm text-slate-300">
+          {history ? "Séries registradas" : [agenda && plannedIds.length && !records.length ? "Previsto" : "", workout.duration].filter(Boolean).join(" · ")}
+        </p>
       </header>
-      )}
-      {groups.map((group) => (
-        <div key={group.title} className={agenda ? "border-t border-slate-800 px-4 sm:px-6" : "mb-6"}>
-          {group.title && !(agenda && weekday === 2) && <h3 className={agenda ? "pt-4 text-base font-semibold" : "mb-3 font-semibold"}>{group.title}{group.duration && ` · ${group.duration}`}</h3>}
-          <ul className={agenda ? "divide-y divide-slate-800" : "grid items-start gap-3 sm:grid-cols-2"}>
-            {group.items.map(([exercise, prescription]) => {
-              const photo = exercisePhotos[exercise];
-              const content = (
-                <>
-                  {photo && (
-                    <Image
-                      src={`/exercises/${photo}.jpg`}
-                      alt={`Demonstração de ${exercise.toLowerCase()}`}
-                      width={112}
-                      height={88}
-                      sizes={agenda ? "64px" : "(min-width: 640px) 112px, 96px"}
-                      className={agenda ? "h-auto w-16 shrink-0 rounded-lg" : "h-auto w-24 shrink-0 rounded-lg sm:w-28"}
-                    />
-                  )}
-                  <span>
-                    <span className="block font-semibold">{exercise}</span>
-                    <span className="mt-1 block text-sm text-slate-300">{prescription}</span>
-                  </span>
-                </>
-              );
+      {history || extra.length > 0 ? (
+        <ul className="divide-y divide-slate-800 px-4">
+          {(history ? records : extra).map(log => <RecordedSets key={log.exercise.id} log={log} />)}
+        </ul>
+      ) : null}
+      {!history && workout.groups.map(group => (
+        <div key={group.title} className={agenda ? "border-t border-slate-800 px-3 py-3" : "mb-6"}>
+          {group.title && <h3 className="mb-3 font-semibold">{group.title}</h3>}
+          <ul className={agenda ? "grid gap-3" : "grid items-start gap-3 sm:grid-cols-2"}>
+            {group.items.map(exercise => {
+              const record = logs[day + ":" + exercise.id];
+              const planned = blankLog(day, workout.title, exercise);
+              const compatibleLegacy = record && !record.exercise.prescription
+                && record.exercise.combined === exercise.combined
+                && record.rows.length <= planned.rows.length
+                && (record.exercise.unit === exercise.unit || record.rows.every(row => row.amount === null));
+              const log = compatibleLegacy
+                ? { ...planned, rows: planned.rows.map((row, i) => record.rows[i] ?? row) }
+                : record ?? planned;
+              const content = <ExerciseSummary exercise={log.exercise} compact={agenda} />;
               return (
-                <li key={exercise} className={agenda && !canLog ? "flex items-center gap-4 py-3" : agenda ? "py-2" : undefined}>
-                  {canLog ? (
-                    <ExerciseLog key={date.toDateString()} date={date} exercise={exercise} prescription={prescription}>
-                      {content}
-                    </ExerciseLog>
-                  ) : content}
+                <li key={exercise.id} className="min-w-0">
+                  {canLog && update ? (
+                    <ExerciseLog key={day} log={log}>{content}</ExerciseLog>
+                  ) : (
+                    <div className="flex items-center gap-3 rounded-xl bg-slate-900 p-3">{content}</div>
+                  )}
                 </li>
               );
             })}
