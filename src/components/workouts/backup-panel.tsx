@@ -1,19 +1,38 @@
+import { fetchLogs } from "@/lib/supabase";
 import { CloudBackups } from "./cloud-backups";
 import { useState } from "react";
 import { downloadBackup, mergeLogs, parseBackup, readLegacy } from "@/lib/backup";
 import { describeRow, displayDate, rowLabel, type Logs } from "@/lib/logs";
 
-type Props = { logs: Logs; disabled: boolean; restore: (changes: Logs) => Promise<void> };
+type Props = { owner: string; disabled: boolean; restore: (changes: Logs, before: Logs) => Promise<void> };
 
-export function BackupPanel({ logs, disabled, restore }: Props) {
+export function BackupPanel({ owner, disabled, restore }: Props) {
+  const [logs, setLogs] = useState<Logs>({});
+  const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<Logs>();
   const [replace, setReplace] = useState<boolean>();
   const [message, setMessage] = useState("");
 
-  function review(records: Logs, skipped: string[] = []) {
-    setReplace(undefined);
-    setPreview(records);
-    setMessage(skipped.length ? "Confira os registros sem correspondência, mantidos no navegador: " + skipped.join(", ") : "");
+  async function load(action: (records: Logs) => void) {
+    setBusy(true);
+    setMessage("");
+    try {
+      action(await fetchLogs(owner));
+    } catch {
+      setMessage("Não foi possível carregar o histórico completo. Tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function review(records: Logs, skipped: string[] = []) {
+    setPreview(undefined);
+    await load(current => {
+      setLogs(current);
+      setReplace(undefined);
+      setPreview(records);
+      setMessage(skipped.length ? "Confira os itens sem correspondência: " + skipped.join(", ") : "");
+    });
   }
 
   const changes: Logs = {};
@@ -32,11 +51,11 @@ export function BackupPanel({ logs, disabled, restore }: Props) {
 
   return (
     <div className="space-y-3">
-      <CloudBackups disabled={disabled} restore={restore} />
-      <button className="min-h-11 rounded-lg bg-slate-700 px-3" onClick={() => downloadBackup(logs)}>
+      <CloudBackups owner={owner} disabled={disabled || busy} restore={restore} />
+      <button className="min-h-11 rounded-lg bg-slate-700 px-3" disabled={disabled || busy} onClick={() => load(downloadBackup)}>
         Exportar JSON
       </button>
-      <fieldset disabled={disabled} className="grid min-w-0 gap-3 disabled:opacity-60">
+      <fieldset disabled={disabled || busy} className="grid min-w-0 gap-3 disabled:opacity-60">
         <button className="min-h-11 rounded-lg border border-slate-600" onClick={() => {
           try {
             const result = readLegacy(localStorage);
@@ -93,14 +112,15 @@ export function BackupPanel({ logs, disabled, restore }: Props) {
               disabled={!count || (!!conflicts.length && replace === undefined)}
               onClick={async () => {
                 try {
-                  await restore(changes);
+                  await restore(changes, logs);
+                  setLogs({});
                   setPreview(undefined);
                   setMessage("Importação concluída. Os registros originais do navegador foram preservados.");
                 } catch {
                   setMessage("Falha na importação. Verifique a conexão e recarregue os dados antes de tentar de novo.");
                 }
               }}>Confirmar importação</button>
-            <button className="min-h-11" onClick={() => setPreview(undefined)}>Fechar prévia</button>
+            <button className="min-h-11" onClick={() => { setPreview(undefined); setLogs({}); }}>Fechar prévia</button>
           </>
         )}
       </fieldset>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { fetchPrevious } from "@/lib/supabase";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { unitLabels } from "@/data/weekly-workouts";
-import { completed, describeRow, displayDate, previousLog, rowLabel, type Log, type Row } from "@/lib/logs";
+import { completed, describeRow, displayDate, rowLabel, type Log, type Row } from "@/lib/logs";
 import { useJournal } from "./log-provider";
 
 type FieldProps = {
@@ -45,12 +46,25 @@ function LogField({ label, value, decimal, onChange }: FieldProps) {
 type LogProps = { log: Log; children: ReactNode };
 export function ExerciseLog({ log, children }: LogProps) {
   const { exercise, rows } = log;
-  const { logs, update } = useJournal();
+  const { owner, revision, online, update } = useJournal();
   const [open, setOpen] = useState(false);
   const [showWeight, setShowWeight] = useState(false);
   const [copyCount, setCopyCount] = useState(0);
   const panelId = useId();
-  const previous = previousLog(logs, log);
+  const [previous, setPrevious] = useState<Log | null>();
+  const [historyError, setHistoryError] = useState(false);
+  const { id, unit, combined } = exercise;
+  useEffect(() => {
+    if (!open || !owner || !online) return;
+    let active = true;
+    fetchPrevious(owner, log.date, id, unit, combined).then(record => {
+      if (active) {
+        setPrevious(record);
+        setHistoryError(false);
+      }
+    }).catch(() => { if (active) setHistoryError(true); });
+    return () => { active = false; };
+  }, [open, owner, online, revision, log.date, id, unit, combined]);
   const weightVisible = exercise.unit === "reps" || showWeight || rows.some(row => row.kg !== null);
   const progress = completed(log);
 
@@ -75,6 +89,7 @@ export function ExerciseLog({ log, children }: LogProps) {
         </span>
       </button>
       <div hidden={!open} id={panelId} className="space-y-4 border-t border-slate-700 p-3">
+        {historyError && <p className="text-sm">Não foi possível consultar a última sessão.</p>}
         {previous && (
           <div className="rounded-lg bg-slate-950 p-3 text-sm text-slate-300">
             <p className="mb-1 font-semibold text-white">Última sessão · {displayDate(previous.date)}</p>

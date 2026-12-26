@@ -50,16 +50,6 @@ export function logKey(log: Log) {
   return log.date + ":" + log.exercise.id;
 }
 
-export function previousLog(logs: Logs, current: Log) {
-  let previous: Log | undefined;
-  for (const log of Object.values(logs)) {
-    if (log.date >= current.date || (previous && previous.date >= log.date)) continue;
-    if (log.exercise.id === current.exercise.id && log.exercise.unit === current.exercise.unit
-      && log.exercise.combined === current.exercise.combined) previous = log;
-  }
-  return previous;
-}
-
 export function completed(log: Log) {
   const count = phaseCount(log.exercise);
   let total = 0;

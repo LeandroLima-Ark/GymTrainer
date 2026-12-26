@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { dateKey, describeRow, logKey, logSchema, type Logs } from "@/lib/logs";
-import { supabase } from "@/lib/supabase";
+import { fetchLogs, supabase } from "@/lib/supabase";
 
 type Props = {
+  owner: string;
   disabled: boolean;
-  restore: (changes: Logs) => Promise<void>;
+  restore: (changes: Logs, before: Logs) => Promise<void>;
 };
 
 async function loadVersions(day: string) {
@@ -18,9 +19,10 @@ async function loadVersions(day: string) {
   }));
 }
 
-export function CloudBackups({ disabled, restore }: Props) {
+export function CloudBackups({ owner, disabled, restore }: Props) {
   const [day, setDay] = useState(() => dateKey(new Date()));
   const [versions, setVersions] = useState<Awaited<ReturnType<typeof loadVersions>>>([]);
+  const [before, setBefore] = useState<Logs>({});
   const [selected, setSelected] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -36,7 +38,8 @@ export function CloudBackups({ disabled, restore }: Props) {
     clear();
     setBusy(true);
     try {
-      const results = await loadVersions(day);
+      const [results, current] = await Promise.all([loadVersions(day), fetchLogs(owner, day)]);
+      setBefore(current);
       setVersions(results);
       if (!results.length) setMessage("Nenhuma cópia para esse dia.");
     } catch {
@@ -50,7 +53,7 @@ export function CloudBackups({ disabled, restore }: Props) {
     if (!log) return;
     setBusy(true);
     try {
-      await restore({ [logKey(log)]: log });
+      await restore({ [logKey(log)]: log }, before);
       clear();
       setMessage("Versão restaurada.");
     } catch {
