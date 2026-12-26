@@ -4,18 +4,32 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import type { User } from "@supabase/supabase-js";
 import { configured, saveLogs, supabase } from "@/lib/supabase";
 import { useJournalSync } from "@/hooks/use-journal-sync";
-import { displayDate, type Log, type Logs } from "@/lib/logs";
+import { withPending, type Pending } from "@/lib/offline-journal";
+import { displayDate, logKey, type Log, type Logs } from "@/lib/logs";
 import { InstallApp } from "../layout/install-app";
 import { Header } from "../layout/header";
 import { Login } from "../layout/login";
 import { BackupPanel } from "./backup-panel";
 import { downloadBackup, readLegacy } from "@/lib/backup";
 
-type Journal = { owner?: string; revision?: number; online?: boolean; logs: Logs; update?: (log: Log) => void };
-const JournalContext = createContext<Journal>({ logs: {} });
-export function HistoryScope({ records, children }: { records: Logs; children: ReactNode }) {
+type Journal = {
+  owner?: string; revision?: number; online?: boolean; weekStart?: string;
+  logs: Logs; pending?: Pending[];
+  update?: (log: Log, existing?: Log) => void;
+  choices: Record<string, string>;
+  choose?: (day: string, source: string) => void;
+};
+const JournalContext = createContext<Journal>({ logs: {}, choices: {} });
+export function HistoryScope({ records, children, onEdit }: {
+  records: Logs; children: ReactNode; onEdit: (log: Log) => void;
+}) {
   const journal = useJournal();
-  return <JournalContext.Provider value={{ ...journal, logs: { ...records, ...journal.logs } }}>
+  const logs = withPending({ ...records, ...journal.logs }, journal.pending ?? []);
+  return <JournalContext.Provider value={{ ...journal, logs,
+    update: journal.update && (log => {
+      journal.update?.(log, logs[logKey(log)]);
+      onEdit(log);
+    }) }}>
     {children}
   </JournalContext.Provider>;
 }
@@ -64,6 +78,7 @@ function SetupNotice() {
 
 function JournalProvider({ user, children }: { user: User; children: ReactNode }) {
   const sync = useJournalSync(user.id);
+  const [choices, setChoices] = useState<Record<string, string>>({});
   const [importing, setImporting] = useState(false);
   const [exitError, setExitError] = useState("");
   const profile = useRef<HTMLDialogElement>(null);
@@ -83,6 +98,8 @@ function JournalProvider({ user, children }: { user: User; children: ReactNode }
 
   return (
     <JournalContext.Provider value={{ owner: user.id, logs: sync.logs, revision: sync.revision, online: sync.online,
+      weekStart: sync.weekStart, pending: sync.pending, choices,
+      choose: (day, source) => setChoices(previous => ({ ...previous, [day]: source })),
       update: sync.ready && !importing && !sync.localError ? sync.update : undefined }}>
       <Header status={importing ? "Importando…" : sync.status}
         onProfile={() => { profile.current?.showModal(); }} />

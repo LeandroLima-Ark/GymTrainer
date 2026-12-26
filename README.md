@@ -7,8 +7,8 @@ Aplicação de treinos em português, pensada para consulta pelo celular durante
 | Rota | O que você encontra |
 | --- | --- |
 | `/` | Treino de hoje pela data local do aparelho, com exercícios, séries, repetições e fotos disponíveis. |
-| `/calendario` | Calendário navegável por mês. Toque em um dia para consultar o treino ou em **Hoje** para voltar à data atual. |
-| `/exercicios` | Ficha semanal com um card expansível para cada dia, incluindo as duas opções de terça-feira e o descanso de domingo. |
+| `/calendario` | Calendário navegável por mês. Toque em uma data para ver séries, registrar ou corrigir valores de hoje e de dias anteriores. Datas futuras são para consulta. |
+| `/exercicios` | Progresso da semana, fichas expansíveis, atalho para fazer uma ficha hoje e acesso às séries pelo calendário. |
 
 A semana iniciada em 7 de dezembro de 2026 é a referência do ciclo de pernas. A terça de 8/12 corresponde ao treino A (quadríceps), a de 15/12 ao treino B (posterior) e a de 22/12 volta ao A. A alternância segue entre meses e anos.
 
@@ -57,11 +57,17 @@ Abra [localhost:3000](http://localhost:3000). Para verificar o código, execute 
 - A gravação de cada exercício cria uma versão na tabela `workout_backups`. Em **Perfil → Recuperar backup automático**, escolha a data do treino, busque uma versão e confira os valores antes de restaurar. As três últimas versões por exercício e data incluem a atual e permanecem disponíveis mesmo se você apagar as séries. Essas cópias ficam no mesmo banco e são excluídas ao apagar a conta. Para uma cópia independente, exporte o JSON e guarde o arquivo em outro serviço ou dispositivo. O arquivo contém os registros atuais, sem o histórico de versões da tabela de backups.
 - Toque em **Registrar** na tela inicial ou na data de hoje do calendário. O app grava as edições no IndexedDB do navegador, separadas por conta. Após uma pausa de 350 ms, envia ao Supabase. Edições ainda não enviadas do mesmo exercício e dia são agrupadas. Se a conexão cair com o treino aberto, continue preenchendo normalmente. Aguarde **Na fila · Offline** ou **Sincronizado** antes de fechar a aba.
 - Com o app aberto, o envio recomeça quando a conexão volta. Se fechou a aba, abra o app novamente no mesmo navegador e domínio com a mesma conta. Não limpe os dados do site enquanto houver pendências. O site precisa de internet para carregar pela primeira vez e para autenticar. A fila não executa com a aba fechada.
-- A tela inicial consulta o dia atual. O calendário busca o mês em exibição e abrir um exercício consulta somente sua última sessão compatível. A exportação e a comparação de arquivos de importação consultam o histórico completo sob demanda.
+- A tela inicial consulta os registros da segunda-feira até hoje para sugerir a próxima ficha. O calendário busca o mês em exibição e abrir um exercício consulta somente sua última sessão compatível. A exportação e a comparação de arquivos de importação consultam o histórico completo sob demanda.
 - As séries contam quando todas as etapas têm repetições ou tempo acima de zero. A opção de carga anterior preenche apenas pesos vazios da última sessão compatível. Consulte os resultados em datas passadas pelo calendário.
 - Para migrar, use o mesmo aparelho, navegador e domínio dos registros antigos. Em **Perfil → Minha conta e backups**, confira a conta, escolha **Revisar registros antigos deste navegador** e confirme a prévia. A migração preserva os originais e sinaliza itens sem correspondência.
 - Para recuperar os dados de uma conta verificada em outro aparelho, entre pelo link da mesma conta. Para uma cópia manual, use **Exportar JSON** e **Restaurar arquivo JSON**. A prévia permite escolher quais valores prevalecem em conflitos. Se houver conflito no envio de uma série, escolha se deseja manter o exercício deste aparelho ou a versão do banco.
 - Para verificar a instalação, salve 12,5 kg e 10 repetições, recarregue e confira o calendário. No acesso por link, verifique em outro navegador se a mesma conta recupera os valores e se uma segunda conta tem histórico próprio. Importe o mesmo arquivo duas vezes e confira que a segunda prévia informa zero alterações.
+
+## Ajustar a semana
+
+- De segunda a sábado, o app sugere a próxima ficha após a última registrada. Sem nenhum registro na semana, a partir de terça, sugere a ficha de ontem. Quinta é descanso ativo. Cardio, abdominal e alongamento são opcionais e nunca ficam pendentes. Se faltar na terça, você pode fazer pernas na quarta e costas na quinta, mantendo superior na sexta e inferior no sábado. Domingo começa como descanso e segunda reinicia a ordem. Nenhuma falta altera as semanas A/B.
+- Antes de registrar valores, use **Trocar treino**, **Seguir a ficha do dia** ou **Treinos → Fazer hoje**. A escolha é temporária até o primeiro registro. O campo opcional `plannedDate` no JSON guarda a data original da ficha. As séries ficam na data em que você treinou.
+- Um registro parcial já fixa a ficha daquele dia e avança a sequência. O indicador de treino completo exige todas as séries. A meta semanal exige as cinco fichas de musculação distintas. O cardio registrado aparece no histórico e nos totais de atividade. Dias anteriores sem registros começam com a ficha prevista e podem ser corrigidos pelo calendário.
 
 ## Atualizar a ficha
 

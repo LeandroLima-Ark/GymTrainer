@@ -59,7 +59,7 @@ type WorkoutGroup = {
   items: Exercise[];
 };
 
-export const weeklyWorkouts: { day: string; title: string; groups: WorkoutGroup[]; duration?: string }[] = [
+export const weeklyWorkouts: { day: string; title: string; groups: WorkoutGroup[]; duration?: string; rest?: boolean }[] = [
   {
     day: "Segunda-feira",
     title: "Peito e ombro",
@@ -127,6 +127,7 @@ export const weeklyWorkouts: { day: string; title: string; groups: WorkoutGroup[
   },
   {
     day: "Quinta-feira",
+    rest: true,
     title: "Cardio, abdominal e alongamento",
     duration: "≈ 59 min",
     groups: [
@@ -201,6 +202,7 @@ export const weeklyWorkouts: { day: string; title: string; groups: WorkoutGroup[
   },
   {
     day: "Domingo",
+    rest: true,
     title: "Descanso",
     groups: [],
   },
@@ -215,5 +217,5 @@ export function workoutForDate(date: Date) {
   const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
   const week = Math.floor((day - Date.UTC(2026, 11, 7)) / 604800000);
   const group = workout.groups[Math.abs(week % 2)];
-  return { day: workout.day, title: group.title, duration: group.duration, groups: [{ ...group, title: "" }] };
+  return { ...workout, title: group.title, duration: group.duration, groups: [{ ...group, title: "" }] };
 }

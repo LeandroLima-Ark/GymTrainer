@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./login.css";
+@import "./training.css";
 
 :root {
   color-scheme: dark;
@@ -102,13 +103,12 @@ progress { grid-column: span 2; appearance: none; height: 7px; border: 0; border
 progress::-webkit-progress-bar { background: #09142c; }
 progress::-webkit-progress-value { background: var(--accent); }
 progress::-moz-progress-bar { background: var(--accent); }
-.exercise, .week-card { border: 1px solid var(--line); border-radius: 17px; background: var(--panel); }
+.exercise { border: 1px solid var(--line); border-radius: 17px; background: var(--panel); }
 .exercise > button { gap: clamp(8px, 2vw, 18px); }
 .exercise img { border-radius: 11px; }
-.exercise:has([aria-expanded=true]), .week-card[open] { border-color: #799aff; }
+.exercise:has([aria-expanded=true]) { border-color: #799aff; }
 .record-action { background: #22365c; color: #c4d5ff; }
 .exercise[data-done=true] .record-action { color: #99f6d2; background: #163b3a; }
-.week-card svg, .week-card[open] h2 { color: var(--accent); }
 @media (min-width: 850px) {
   .topbar { padding: 0 24px; min-height: 80px; }
   nav { position: static; background: transparent; border: 0; box-shadow: none; padding: 0; gap: 5px; }

@@ -17,6 +17,7 @@ const rowSchema = z.object({
 
 export const logSchema = z.object({
   date: z.iso.date(),
+  plannedDate: z.iso.date().optional(),
   title: z.string().max(200),
   exercise: z.object({
     id: z.string().regex(/^[a-z0-9-]{1,100}$/),

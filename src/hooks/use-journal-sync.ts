@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { monday } from "@/lib/training-week";
 import { useLocalDay } from "./use-local-day";
 import { dateKey, logKey, type Log, type Logs } from "@/lib/logs";
 import { acknowledge, changeKey, enqueue, transact, withPending, type JournalState } from "@/lib/offline-journal";
@@ -9,6 +10,7 @@ import { fetchLogs, sendChanges } from "@/lib/supabase";
 export function useJournalSync(owner: string) {
   const today = useLocalDay();
   const day = today === null ? "" : dateKey(new Date(today));
+  const startDay = today === null ? "" : dateKey(monday(new Date(today)));
   const [state, setState] = useState<JournalState>();
   const editVersion = useRef(0);
   const refreshAfterSync = useRef(false);
@@ -67,9 +69,12 @@ export function useJournalSync(owner: string) {
       }
       try {
         const version = editVersion.current;
-        const records = await fetchLogs(owner, day);
+        const records = await fetchLogs(owner, startDay, day);
         if (active && editVersion.current === version) await commit(current => {
-          if (!current.pending.length) current.saved = records;
+          if (!current.pending.length) {
+            current.weekStart = startDay;
+            current.saved = records;
+          }
         });
       } catch {
         if (active) setWaiting(true);
@@ -79,7 +84,7 @@ export function useJournalSync(owner: string) {
     }
     void start();
     return () => { active = false; };
-  }, [owner, day, commit, revision]);
+  }, [owner, day, startDay, commit, revision]);
 
   useEffect(() => {
     if (!waiting || !online) return;
@@ -100,7 +105,8 @@ export function useJournalSync(owner: string) {
         const { date, id, before, after, token } = entry;
         await sendChanges(owner, [{ date, id, before, after }]);
         const saved = await commit(local => acknowledge(local, token));
-        if (saved && !saved.pending.length && (date !== day || refreshAfterSync.current)) {
+        if (date < startDay) refreshAfterSync.current = true;
+        if (saved && !saved.pending.length && refreshAfterSync.current) {
           refreshAfterSync.current = false;
           retry();
         }
@@ -112,11 +118,11 @@ export function useJournalSync(owner: string) {
       }
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [state, ready, dirty, online, waiting, conflict, owner, commit, writing, syncing, localError, day, retry]);
+  }, [state, ready, dirty, online, waiting, conflict, owner, commit, writing, syncing, localError, startDay, retry]);
 
-  function update(log: Log) {
+  function update(log: Log, existing?: Log) {
     editVersion.current++;
-    const original = logs[logKey(log)];
+    const original = existing ?? logs[logKey(log)];
     setWriting(n => n + 1);
     void commit(local => enqueue(local, log, original)).finally(() => setWriting(n => n - 1));
   }
@@ -130,17 +136,20 @@ export function useJournalSync(owner: string) {
       if (local.pending[0]?.token !== first.token) return;
       const latest = local.pending.findLast(item => changeKey(item) === key)!;
       local.pending = local.pending.filter(item => changeKey(item) !== key);
-      if (local.day === first.date) local.saved = cloud;
+      if (first.date >= startDay) {
+        if (cloud[key]) local.saved[key] = cloud[key];
+        else delete local.saved[key];
+      }
       if (useLocal) local.pending.push({ ...latest, token: crypto.randomUUID(), sending: false, before: cloud[key] ?? null });
     });
-    if (result) setConflict(false);
+    if (result) { setConflict(false); retry(); }
   }
 
   async function restored(changes: Logs) {
     editVersion.current++;
     await commit(local => {
       for (const [key, log] of Object.entries(changes)) {
-        if (log.date === day) local.saved[key] = log;
+        if (log.date >= startDay && log.date <= day) local.saved[key] = log;
       }
     });
     retry();
@@ -151,6 +160,6 @@ export function useJournalSync(owner: string) {
     : waiting ? "Aguardando rede" : dirty ? "Sincronizando…"
     : !ready || loading ? "Carregando…" : "Sincronizado";
 
-  return { logs, status, dirty: dirty || !!writing, online, revision, ready: ready && (!loading || !online), localError,
+  return { logs, weekStart: state?.weekStart, status, dirty: dirty || !!writing, online, revision, ready: ready && (!loading || !online), localError,
     pending: state?.pending ?? [], conflict, resolve, update, retry, restored, waiting };
 }

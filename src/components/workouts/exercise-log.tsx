@@ -43,8 +43,8 @@ function LogField({ label, value, decimal, onChange }: FieldProps) {
   );
 }
 
-type LogProps = { log: Log; children: ReactNode };
-export function ExerciseLog({ log, children }: LogProps) {
+type LogProps = { log: Log; showRows?: boolean; children: ReactNode };
+export function ExerciseLog({ log, children, showRows }: LogProps) {
   const { exercise, rows } = log;
   const { owner, revision, online, update } = useJournal();
   const [open, setOpen] = useState(false);
@@ -88,6 +88,13 @@ export function ExerciseLog({ log, children }: LogProps) {
           <span className="mt-1 block text-slate-300">{progress} de {exercise.sets} séries</span>
         </span>
       </button>
+      {showRows && !open && rows.some(row => row.amount !== null || row.kg !== null) && (
+        <ul className="series-preview">
+          {rows.map((row, index) => (
+            <li key={index}><span>{rowLabel(exercise, index)}</span><strong>{describeRow(row, exercise)}</strong></li>
+          ))}
+        </ul>
+      )}
       <div hidden={!open} id={panelId} className="space-y-4 border-t border-slate-700 p-3">
         {historyError && <p className="text-sm">Não foi possível consultar a última sessão.</p>}
         {previous && (

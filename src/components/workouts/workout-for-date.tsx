@@ -1,5 +1,7 @@
 import Image from "next/image";
-import { workoutForDate, type Exercise } from "@/data/weekly-workouts";
+import { useLocalDay } from "@/hooks/use-local-day";
+import { sessionFor, suggestedRoutine, trainingWeek } from "@/lib/training-week";
+import type { Exercise } from "@/data/weekly-workouts";
 import { exercisePhotos } from "@/data/exercise-photos";
 import { blankLog, completed, dateKey, describeRow, rowLabel, type Log } from "@/lib/logs";
 import { ExerciseLog } from "./exercise-log";
@@ -46,16 +48,20 @@ function RecordedSets({ log }: { log: Log }) {
 }
 
 export function WorkoutForDate({ date, layout = "home", canLog = layout === "home" }: WorkoutProps) {
-  const { logs, update } = useJournal();
+  const { logs, update, choices, choose, weekStart } = useJournal();
   const agenda = layout === "agenda";
-  const day = dateKey(date);
-  const workout = workoutForDate(date);
-  const records = Object.values(logs).filter(log => log.date === day);
-  const history = !canLog && records.length > 0;
-  const title = history ? records.find(log => log.title)?.title || "Treino registrado" : workout.title;
+  const today = useLocalDay();
+  const isToday = today !== null && dateKey(new Date(today)) === dateKey(date);
+  const { day, routine, planned: scheduled, records } = sessionFor(date, logs);
+  const week = trainingWeek(date);
+  const suggestion = isToday && weekStart === week[0].source ? suggestedRoutine(date, logs) : scheduled;
+  const workout = records.length ? routine : week.find(item => item.source === choices[day]) ?? suggestion;
+  const title = records.find(log => log.title)?.title || workout.title;
+  const switched = workout.source !== day;
+  const editable = canLog && update;
   const plannedIds = workout.groups.flatMap(group => group.items.map(item => item.id));
   const exercises = workout.groups.flatMap(group => group.items);
-  const total = exercises.reduce((sum, exercise) => sum + exercise.sets, 0);
+  const total = exercises.reduce((sum, exercise) => sum + (logs[day + ":" + exercise.id]?.exercise.sets ?? exercise.sets), 0);
   const done = exercises.reduce((sum, exercise) => {
     const log = logs[day + ":" + exercise.id];
     return sum + (log ? completed(log) : 0);
@@ -65,11 +71,27 @@ export function WorkoutForDate({ date, layout = "home", canLog = layout === "hom
   return (
     <section className={agenda ? "overflow-hidden rounded-3xl border border-slate-800 bg-slate-900" : "mx-auto max-w-3xl"}>
       <header className={agenda ? "session compact" : "session"}>
-        <p className="eyebrow">{workout.day} · {date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}</p>
+        <p className="eyebrow">{scheduled.day} · {date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}</p>
         <h2>{title}</h2>
         <p className="text-sm text-slate-300">
-          {history ? "Séries registradas" : total ? [exercises.length + " exercícios", workout.duration].filter(Boolean).join(" · ") : "Dia livre para recuperação"}
+          {workout.rest && total > 0 && "Descanso ativo · Opcional · "}
+          {total ? [exercises.length + " exercícios", workout.duration].filter(Boolean).join(" · ") : "Dia livre para recuperação"}
         </p>
+        {switched && <p className="mt-3 text-sm font-semibold text-indigo-100">
+          {records.length ? "Ficha de " : choices[day] ? "Escolha de " : "Retomar · "}{workout.day.toLowerCase()}
+        </p>}
+        {editable && !records.length && choose && (
+          <div className="routine-actions">
+            <label>Trocar treino
+              <select aria-label="Trocar treino" value={workout.source} onChange={event => choose(day, event.target.value)}>
+                {week.map(item => <option key={item.source} value={item.source}>
+                  {item.day} · {item.title}
+                </option>)}
+              </select>
+            </label>
+            {switched && <button onClick={() => choose(day, day)}>Seguir a ficha do dia</button>}
+          </div>
+        )}
         {canLog && total > 0 && (
           <div className="progress">
             <span>{done} de {total} séries</span><strong>{Math.round(done / total * 100)}%</strong>
@@ -77,18 +99,18 @@ export function WorkoutForDate({ date, layout = "home", canLog = layout === "hom
           </div>
         )}
       </header>
-      {history || extra.length > 0 ? (
+      {extra.length > 0 ? (
         <ul className="divide-y divide-slate-800 px-4">
-          {(history ? records : extra).map(log => <RecordedSets key={log.exercise.id} log={log} />)}
+          {extra.map(log => <RecordedSets key={log.exercise.id} log={log} />)}
         </ul>
       ) : null}
-      {!history && workout.groups.map(group => (
+      {workout.groups.map(group => (
         <div key={group.title} className={agenda ? "border-t border-slate-800 px-3 py-3" : "mb-6"}>
           {group.title && <h3 className="mb-3 text-lg font-bold">{group.title}</h3>}
           <ul className={agenda ? "grid gap-3" : "grid items-start gap-3"}>
             {group.items.map(exercise => {
               const record = logs[day + ":" + exercise.id];
-              const planned = blankLog(day, workout.title, exercise);
+              const planned = { ...blankLog(day, workout.title, exercise), plannedDate: workout.source };
               const compatibleLegacy = record && !record.exercise.prescription
                 && record.exercise.combined === exercise.combined
                 && record.rows.length <= planned.rows.length
@@ -99,8 +121,8 @@ export function WorkoutForDate({ date, layout = "home", canLog = layout === "hom
               const content = <ExerciseSummary exercise={log.exercise} compact={agenda} />;
               return (
                 <li key={exercise.id} className="min-w-0">
-                  {canLog && update ? (
-                    <ExerciseLog key={day} log={log}>{content}</ExerciseLog>
+                  {editable ? (
+                    <ExerciseLog key={day + workout.source} log={log} showRows={agenda}>{content}</ExerciseLog>
                   ) : (
                     <div className="flex items-center gap-3 rounded-xl bg-slate-900 p-3">{content}</div>
                   )}

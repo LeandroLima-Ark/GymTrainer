@@ -3,7 +3,7 @@ import { hasData, logKey, type Logs, type Log } from "./logs";
 import type { Change } from "./supabase";
 
 export type Pending = Change & { token: string; sending?: boolean };
-export type JournalState = { day: string; saved: Logs; pending: Pending[] };
+export type JournalState = { day: string; weekStart?: string; saved: Logs; pending: Pending[] };
 
 export function changeKey(change: Change) {
   return change.date + ":" + change.id;
@@ -26,6 +26,7 @@ export async function transact(owner: string, day: string, apply: (state: Journa
     if (state.day !== day) {
       state.day = day;
       state.saved = {};
+      state.weekStart = undefined;
     }
     apply(state);
     result = state;
@@ -52,6 +53,6 @@ export function enqueue(state: JournalState, log: Log, original?: Log) {
 export function acknowledge(state: JournalState, token: string) {
   const item = state.pending[0];
   if (item?.token !== token) return;
-  if (item.date === state.day) state.saved = withPending(state.saved, [item]);
+  if (item.date >= (state.weekStart ?? state.day)) state.saved = withPending(state.saved, [item]);
   state.pending.shift();
 }
