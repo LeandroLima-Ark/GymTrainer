@@ -19,7 +19,7 @@ export function MonthCalendar({ date, today, onSelect }: CalendarProps) {
     <div className="rounded-3xl border border-slate-800 bg-linear-to-b from-slate-900 to-slate-950 px-2 pb-3 pt-2 text-white shadow-lg sm:px-4">
       <table className="w-full table-fixed text-center text-sm tabular-nums">
         <caption className="px-2 pb-3 pt-1">
-          <div className="flex items-center justify-between gap-1 border-b border-slate-800 pb-3">
+          <div className="flex items-center justify-between gap-1 max-[380px]:flex-col border-b border-slate-800 pb-3">
             <span className="text-left text-lg font-semibold tracking-tight capitalize">{date.toLocaleDateString("pt-BR", { month: "long" })} <span className="font-normal text-slate-400">{year}</span></span>
             <div className="flex items-center rounded-full border border-slate-700 bg-slate-900">
               <button type="button" aria-label="Mês anterior" className="size-11 rounded-full text-xl hover:bg-slate-800" onClick={() => onSelect(new Date(year, month - 1, 1))}>‹</button>
@@ -55,11 +55,11 @@ export function MonthCalendar({ date, today, onSelect }: CalendarProps) {
                         aria-pressed={day === date.getDate()}
                         aria-controls="selected-workout"
                         onClick={() => onSelect(selectedDate)}
-                        className="relative inline-grid h-11 w-full max-w-11 place-items-center rounded-full font-medium text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-white aria-[current=date]:after:absolute aria-[current=date]:after:bottom-1 aria-[current=date]:after:size-1 aria-[current=date]:after:rounded-full aria-[current=date]:after:bg-current aria-pressed:bg-slate-100 aria-pressed:font-bold aria-pressed:text-slate-950"
+                        className="relative inline-grid h-11 w-full max-w-11 place-items-center rounded-full font-medium text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-white aria-[current=date]:ring-1 aria-[current=date]:ring-indigo-300 aria-pressed:bg-indigo-300 aria-pressed:font-bold aria-pressed:text-slate-950"
                       >
                         {day}
-                        {recorded && <span aria-hidden="true" className="absolute right-0 top-0 text-xs">✓</span>}
-                        {!recorded && column === 0 && <span aria-hidden="true" className="absolute right-0 top-0 text-xs">–</span>}
+                        {recorded && <span aria-hidden="true" className="absolute bottom-0 left-1/2 -translate-x-1/2 text-xs leading-3">✓</span>}
+                        {!recorded && column === 0 && <span aria-hidden="true" className="absolute bottom-0 left-1/2 -translate-x-1/2 text-xs leading-3">–</span>}
                       </button>
                     )}
                   </td>

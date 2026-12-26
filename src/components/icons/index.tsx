@@ -30,3 +30,11 @@ export function DumbbellIcon() {
     </svg>
   );
 }
+
+export function HomeIcon() {
+  return <svg {...iconProps}><path d="M3 10 12 3l9 7v10H15v-6H9v6H3z"/></svg>;
+}
+
+export function ProfileIcon() {
+  return <svg {...iconProps}><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>;
+}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 440">
+  <defs>
+    <linearGradient id="steel" x2=".85" y2="1">
+      <stop stop-color="#dae7ff"/><stop offset=".16" stop-color="#667fac"/><stop offset=".32" stop-color="#1c2b4b"/><stop offset=".62" stop-color="#060f23"/><stop offset=".86" stop-color="#718dbf"/><stop offset="1" stop-color="#172846"/>
+    </linearGradient>
+    <linearGradient id="rubber" x2=".7" y2=".9">
+      <stop stop-color="#475d88"/><stop offset=".45" stop-color="#1b2d51"/><stop offset="1" stop-color="#070f22"/>
+    </linearGradient>
+    <path id="arc" d="M80 220a140 140 0 1 1 280 0"/>
+    <g id="face" stroke="url(#steel)">
+      <circle r="198" fill="url(#rubber)" stroke-width="5"/>
+      <circle r="174" fill="none" stroke-width="10"/>
+      <circle r="115" fill="#101d36" stroke-width="5"/>
+      <circle r="98" fill="url(#rubber)" stroke-width="6"/>
+      <circle r="56" fill="url(#steel)" stroke-width="9"/>
+      <circle r="39" fill="#040b19" stroke-width="4"/>
+    </g>
+  </defs>
+  <g transform="rotate(26 220 220) translate(35 0) scale(.84 1)">
+    <circle cx="251" cy="220" r="201" fill="url(#steel)"/>
+    <use href="#face" x="215" y="220"/>
+    <g fill="#93b2ed" font-family="Arial,sans-serif" font-weight="900" font-size="32" text-anchor="middle" letter-spacing="4">
+      <text transform="translate(-5 8)"><textPath href="#arc" startOffset="50%">GYMTRAINER</textPath></text>
+      <text x="215" y="376" font-size="39">20 KG</text>
+      <path d="M64 196h9v48h-9zm294 0h9v48h-9z"/>
+    </g>
+  </g>
+</svg>

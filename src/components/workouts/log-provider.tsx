@@ -4,6 +4,8 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import type { User } from "@supabase/supabase-js";
 import { configured, fetchLogs, saveLogs, supabase } from "@/lib/supabase";
 import { hasData, logKey, type Log, type Logs } from "@/lib/logs";
+import { Header } from "../layout/header";
+import { Login } from "../layout/login";
 import { BackupPanel } from "./backup-panel";
 import { downloadBackup, readLegacy } from "@/lib/backup";
 
@@ -19,10 +21,12 @@ export function LogProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  if (user?.is_anonymous) return <Login key={user.id} legacy={user} />;
   if (user) return <JournalProvider key={user.id} user={user}>{children}</JournalProvider>;
+  if (configured) return user === null ? <Login /> : <p className="m-auto" role="status">Abrindo GymTrainer…</p>;
   return (
     <>
-      {supabase && user === null && <SignIn />}
+      <Header status="Consulta" />
       {!configured && <SetupNotice />}
       {children}
     </>
@@ -49,46 +53,14 @@ function SetupNotice() {
   );
 }
 
-function SignIn() {
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-  return (
-    <details className="mx-auto w-full max-w-md px-4 pt-3 text-sm">
-      <summary className="cursor-pointer py-3 text-center">Entrar para registrar meus treinos</summary>
-      <form className="grid gap-3 rounded-xl bg-slate-900 p-4" onSubmit={async event => {
-        event.preventDefault();
-        const email = String(new FormData(event.currentTarget).get("email")).trim();
-        setBusy(true);
-        try {
-          const { error } = await supabase!.auth.signInWithOtp({
-            email, options: { emailRedirectTo: window.location.origin },
-          });
-          if (error) throw error;
-          setMessage("Abra o link enviado ao seu e-mail neste navegador para entrar ou criar a conta.");
-        } catch {
-          setMessage("Não foi possível enviar o link. Confira o e-mail e tente novamente em um minuto.");
-        } finally {
-          setBusy(false);
-        }
-      }}>
-        <label>E-mail
-          <input className="mt-1 w-full rounded-lg bg-slate-950 p-3 text-base" type="email" name="email" autoComplete="email" required />
-        </label>
-        <button disabled={busy} className="rounded-lg bg-slate-100 p-3 font-semibold text-slate-950">
-          {busy ? "Enviando…" : "Receber link de acesso"}
-        </button>
-        <p role="status">{message}</p>
-      </form>
-    </details>
-  );
-}
-
 function JournalProvider({ user, children }: { user: User; children: ReactNode }) {
   const [saved, setSaved] = useState<Logs>();
   const [logs, setLogs] = useState<Logs>({});
   const [error, setError] = useState("");
   const [importing, setImporting] = useState(false);
   const [reload, setReload] = useState(0);
+  const profile = useRef<HTMLDialogElement>(null);
+  const [exitError, setExitError] = useState("");
   const writing = useRef(false);
   const dirty = !!saved && logs !== saved;
 
@@ -156,33 +128,32 @@ function JournalProvider({ user, children }: { user: User; children: ReactNode }
 
   return (
     <JournalContext.Provider value={{ logs, update: saved && !importing ? update : undefined }}>
-      <div className="mx-auto w-full max-w-3xl px-4 pt-3 text-sm text-slate-300">
-        <details>
-          <summary className="cursor-pointer py-2 text-center">Minha conta e backups</summary>
-          <div className="space-y-3 rounded-xl border border-slate-700 bg-slate-900 p-4">
-            <p className="break-all">{user.email}</p>
-            {saved && <BackupPanel logs={logs} restore={restore} disabled={dirty || importing} />}
-            <button className="min-h-11 underline disabled:opacity-50" disabled={dirty || importing}
-              onClick={async () => {
-                const { error } = await supabase!.auth.signOut({ scope: "local" });
-                if (error) setError("Falha ao sair da conta.");
-              }}>Sair deste aparelho</button>
-          </div>
-        </details>
-        {error ? (
-          <div role="alert" className="fixed inset-x-3 bottom-3 z-10 mx-auto max-w-lg rounded-xl border border-slate-600 bg-slate-900 p-3 shadow-lg">
+      <Header status={error ? "Sem sincronizar" : !saved ? "Carregando…" : dirty || importing ? "Salvando…" : "Sincronizado"}
+        onProfile={() => { profile.current?.showModal(); }} />
+      <dialog ref={profile} aria-labelledby="account-title" className="profile">
+        <div className="flex items-center justify-between">
+          <h2 id="account-title" className="text-xl font-bold">Minha conta e backups</h2>
+          <button aria-label="Fechar perfil" className="size-11 text-2xl" onClick={() => profile.current?.close()}>×</button>
+        </div>
+        <p className="break-all text-indigo-200">{user.email}</p>
+        <p>Seus treinos são salvos automaticamente na sua conta.</p>
+        {saved && <BackupPanel logs={logs} restore={restore} disabled={dirty || importing} />}
+        {exitError && <p role="alert">{exitError}</p>}
+        <button className="min-h-11 text-rose-300 disabled:opacity-50" disabled={dirty || importing}
+          onClick={async () => {
+            const { error } = await supabase!.auth.signOut({ scope: "local" });
+            if (error) setExitError("Falha ao sair da conta.");
+          }}>Sair deste aparelho</button>
+      </dialog>
+      {error && (
+          <div role="alert" className="fixed inset-x-3 bottom-24 z-40 mx-auto max-w-lg rounded-xl border border-slate-600 bg-slate-900 p-3 shadow-lg">
             {error}
             <button className="block min-h-11 underline" onClick={() => {
               setError("");
               if (!saved) setReload(value => value + 1);
             }}>Tentar novamente</button>
           </div>
-        ) : (
-          <p role="status" className="text-center text-xs">
-            {!saved ? "Carregando histórico…" : dirty || importing ? "Salvando…" : "Sincronizado"}
-          </p>
-        )}
-      </div>
+      )}
       {children}
     </JournalContext.Provider>
   );

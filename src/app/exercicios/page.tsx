@@ -5,21 +5,24 @@ export const metadata: Metadata = { title: "Meus treinos semanais" };
 
 export default function WorkoutsPage() {
   return (
-    <main className="flex-1 bg-slate-950 px-4 py-8 text-white sm:py-12">
-      <div className="mx-auto max-w-4xl">
-        <h1 className="mb-6 text-center text-2xl font-semibold">Meus treinos semanais</h1>
-        <div className="grid items-start gap-4 md:grid-cols-2">
+    <main className="page">
+      <div className="mx-auto max-w-3xl">
+        <h1 className="page-title">Meus treinos semanais</h1>
+        <div className="grid items-start gap-3">
           {weeklyWorkouts.map(({ day, title, duration, groups }) => (
-            <details key={day} className="group min-w-0 rounded-2xl border border-slate-700 bg-slate-900 open:pb-5">
-              <summary className="cursor-pointer list-none rounded-2xl p-5 focus-visible:outline-2 focus-visible:outline-white [&::-webkit-details-marker]:hidden">
-                <h2 className="flex items-center justify-between gap-3 text-xl font-bold">
-                  {day}
+            <details key={day} className="week-card group min-w-0 rounded-2xl border border-slate-700 bg-slate-900 open:pb-5">
+              <summary className="cursor-pointer list-none rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-white [&::-webkit-details-marker]:hidden">
+                <h2 className="flex items-center justify-between gap-3 text-lg font-bold">
+                  <span>
+                    {day}
+                    <span className="mt-1 block text-sm font-normal text-slate-300">{title}{duration && ` · ${duration}`}</span>
+                  </span>
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5 shrink-0 text-slate-300 group-open:rotate-180">
                     <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </h2>
               </summary>
-              <p className="mx-5 border-t border-slate-700 pt-4 text-slate-300">{title}{duration && ` · ${duration}`}</p>
+              {!groups.length && <p className="mx-5 text-sm text-slate-300">Dia livre para recuperação.</p>}
               {groups.map((group) => (
                 <section key={group.title} className="mx-5 mt-4">
                   {group.title && (

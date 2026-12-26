@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { workoutForDate, type Exercise } from "@/data/weekly-workouts";
 import { exercisePhotos } from "@/data/exercise-photos";
-import { blankLog, dateKey, describeRow, rowLabel, type Log } from "@/lib/logs";
+import { blankLog, completed, dateKey, describeRow, rowLabel, type Log } from "@/lib/logs";
 import { ExerciseLog } from "./exercise-log";
 import { useJournal } from "./log-provider";
 
@@ -54,16 +54,28 @@ export function WorkoutForDate({ date, layout = "home", canLog = layout === "hom
   const history = !canLog && records.length > 0;
   const title = history ? records.find(log => log.title)?.title || "Treino registrado" : workout.title;
   const plannedIds = workout.groups.flatMap(group => group.items.map(item => item.id));
+  const exercises = workout.groups.flatMap(group => group.items);
+  const total = exercises.reduce((sum, exercise) => sum + exercise.sets, 0);
+  const done = exercises.reduce((sum, exercise) => {
+    const log = logs[day + ":" + exercise.id];
+    return sum + (log ? completed(log) : 0);
+  }, 0);
   const extra = records.filter(log => !plannedIds.includes(log.exercise.id));
 
   return (
     <section className={agenda ? "overflow-hidden rounded-3xl border border-slate-800 bg-slate-900" : "mx-auto max-w-3xl"}>
-      <header aria-live="polite" className={agenda ? "bg-linear-to-br from-slate-800 to-slate-900 p-5" : "mb-6 text-center"}>
-        <p className="text-sm text-slate-300">{workout.day} · {date.toLocaleDateString("pt-BR")}</p>
-        <h2 className="mt-1 text-2xl font-semibold tracking-tight">{title}</h2>
-        <p className="mt-1 text-sm text-slate-300">
-          {history ? "Séries registradas" : [agenda && plannedIds.length && !records.length ? "Previsto" : "", workout.duration].filter(Boolean).join(" · ")}
+      <header className={agenda ? "session compact" : "session"}>
+        <p className="eyebrow">{workout.day} · {date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}</p>
+        <h2>{title}</h2>
+        <p className="text-sm text-slate-300">
+          {history ? "Séries registradas" : total ? [exercises.length + " exercícios", workout.duration].filter(Boolean).join(" · ") : "Dia livre para recuperação"}
         </p>
+        {canLog && total > 0 && (
+          <div className="progress">
+            <span>{done} de {total} séries</span><strong>{Math.round(done / total * 100)}%</strong>
+            <progress aria-label="Séries concluídas" value={done} max={total} />
+          </div>
+        )}
       </header>
       {history || extra.length > 0 ? (
         <ul className="divide-y divide-slate-800 px-4">
@@ -72,8 +84,8 @@ export function WorkoutForDate({ date, layout = "home", canLog = layout === "hom
       ) : null}
       {!history && workout.groups.map(group => (
         <div key={group.title} className={agenda ? "border-t border-slate-800 px-3 py-3" : "mb-6"}>
-          {group.title && <h3 className="mb-3 font-semibold">{group.title}</h3>}
-          <ul className={agenda ? "grid gap-3" : "grid items-start gap-3 sm:grid-cols-2"}>
+          {group.title && <h3 className="mb-3 text-lg font-bold">{group.title}</h3>}
+          <ul className={agenda ? "grid gap-3" : "grid items-start gap-3"}>
             {group.items.map(exercise => {
               const record = logs[day + ":" + exercise.id];
               const planned = blankLog(day, workout.title, exercise);

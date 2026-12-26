@@ -1,0 +1,39 @@
+.login {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 20px 14px;
+}
+.login-panel {
+  width: min(100%, 440px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: #0e182b;
+  box-shadow: 0 25px 85px #0004;
+}
+.cover { padding: 24px; }
+.cover::before { background-size: 248px; background-position: right -64px center; mask-image: linear-gradient(90deg, transparent 42%, black 88%); }
+.slogan { margin-top: 38px; font-size: clamp(30px,8vw,40px); font-weight: 850; line-height: 1; letter-spacing: -.055em; }
+.slogan em { color: #b2c7ff; }
+.login form { padding: clamp(20px,6vw,32px); }
+.login h1 { font-size: 28px; letter-spacing: -.04em; font-weight: 750; }
+.login p { color: #becae0; margin-top: 6px; font-size: 15px; }
+.login label { display: block; font-size: 14px; font-weight: 600; margin: 24px 0 8px; }
+.email-field { display: flex; gap: 12px; align-items: center; background: #080f20; color: #9eaece; border: 1px solid #334566; border-radius: 13px; padding-inline: 14px; }
+.email-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px #7292ff33; }
+.email-field input { min-width: 0; flex: 1; height: 52px; outline: none; color: white; }
+.email-field input::placeholder { color: #92a3c0; }
+.login button { width: 100%; min-height: 48px; font-weight: 700; }
+.primary { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0; background: var(--accent); color: #08122a; border-radius: 13px; }
+.primary:hover { background: #c4d3ff; }
+.primary span { font-size: 23px; }
+.login small { display: block; color: #a6b6d1; line-height: 1.5; }
+.alternate { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 12px; font-size: 14px; color: var(--accent); }
+@media (min-width: 850px) {
+  .login-panel { display: grid; width: min(94%, 960px); grid-template-columns: 1fr 1fr; }
+  .login form { padding: 52px 46px; }
+  .cover { padding: 42px; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover::before { background-size: 460px; background-position: right -98px top 6%; mask-image: linear-gradient(black 40%, transparent 69%); }
+  .slogan { font-size: 58px; }
+}

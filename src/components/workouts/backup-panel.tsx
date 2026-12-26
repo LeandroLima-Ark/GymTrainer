@@ -1,3 +1,4 @@
+import { CloudBackups } from "./cloud-backups";
 import { useState } from "react";
 import { downloadBackup, mergeLogs, parseBackup, readLegacy } from "@/lib/backup";
 import { describeRow, displayDate, rowLabel, type Logs } from "@/lib/logs";
@@ -31,6 +32,7 @@ export function BackupPanel({ logs, disabled, restore }: Props) {
 
   return (
     <div className="space-y-3">
+      <CloudBackups disabled={disabled} restore={restore} />
       <button className="min-h-11 rounded-lg bg-slate-700 px-3" onClick={() => downloadBackup(logs)}>
         Exportar JSON
       </button>

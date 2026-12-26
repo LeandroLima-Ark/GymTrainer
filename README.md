@@ -15,9 +15,10 @@ A semana iniciada em 7 de dezembro de 2026 é a referência do ciclo de pernas. 
 ## Configurar o Supabase
 
 1. No **SQL Editor** do projeto Supabase, execute uma vez a [migração completa](supabase/migrations/202612170001_workout_logs.sql). Ela cria a tabela `workout_logs`, o isolamento por usuário (RLS) e a função de gravação transacional.
-2. Em **Authentication**, habilite o provedor de e-mail. Para criar contas no primeiro acesso, habilite novos cadastros. Para uso pessoal, você também pode criar seu usuário no painel e restringir novos cadastros.
-3. Em **Authentication → URL Configuration**, defina o endereço principal do site em **Site URL**. Adicione às **Redirect URLs** a raiz do domínio de produção e `http://localhost:3000/`.
-4. Copie [.env.example](.env.example) para `.env.local`. Em **Connect** ou **Settings → API Keys**, obtenha a URL do projeto e a chave pública. Preencha as duas variáveis abaixo e reinicie o servidor. Nunca use uma chave secreta ou `service_role` em variáveis públicas.
+2. Execute uma vez a [migração de backups](supabase/migrations/202612260001_workout_backups.sql) no **SQL Editor**. Se já instalou a primeira migração, execute somente a segunda. Ela copia os registros existentes e cria um gatilho para os próximos salvamentos.
+3. Em **Authentication → Sign In / Providers**, habilite **Email**, **Confirm email** e novos cadastros. Mantenha os modelos de confirmação, link de acesso e mudança de e-mail com o link de confirmação padrão. O app não cria mais sessões anônimas.
+4. Em **Authentication → URL Configuration**, defina o endereço principal do site em **Site URL**. Adicione às **Redirect URLs** a raiz do domínio de produção e `http://localhost:3000/`.
+5. Copie [.env.example](.env.example) para `.env.local`. Em **Connect** ou **Settings → API Keys**, obtenha a URL do projeto e a chave pública. Preencha as duas variáveis abaixo e reinicie o servidor. Nunca use uma chave secreta ou `service_role` em variáveis públicas.
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=https://SEU-PROJETO.supabase.co
@@ -39,11 +40,14 @@ Abra [localhost:3000](http://localhost:3000). Para verificar o código, execute 
 
 ## Registros e backups
 
-- Abra **Entrar para registrar meus treinos** e use o link recebido por e-mail. Toque em **Registrar** na tela inicial ou na data de hoje do calendário. Aguarde **Sincronizado** antes de sair. Se a conexão falhar, mantenha a tela aberta e toque em **Tentar novamente**.
+- Use **Enviar link de acesso** e abra a mensagem no navegador em que vai treinar. A sessão permanece ativa e é renovada automaticamente. Depois de sair, perder a sessão ou trocar de navegador, peça um novo link para o mesmo e-mail.
+- Se já usava o acesso rápido, confirme o e-mail no navegador original para vincular o histórico. Se o endereço já tiver uma conta, exporte os treinos antes de sair e importe o JSON pelo perfil da conta existente.
+- A gravação de cada exercício cria uma versão na tabela `workout_backups`. Em **Perfil → Recuperar backup automático**, escolha a data do treino, busque uma versão e confira os valores antes de restaurar. As dez últimas versões por exercício e data incluem a atual e permanecem disponíveis mesmo se você apagar as séries. Essas cópias ficam no mesmo banco e são excluídas ao apagar a conta. Para uma cópia independente, exporte o JSON.
+- Toque em **Registrar** na tela inicial ou na data de hoje do calendário. Aguarde **Sincronizado** antes de sair. Se a conexão falhar, mantenha a tela aberta e toque em **Tentar novamente**.
 - As séries contam quando todas as etapas têm repetições ou tempo acima de zero. A opção de carga anterior preenche apenas pesos vazios da última sessão compatível. Consulte os resultados em datas passadas pelo calendário.
-- Para migrar, use o mesmo aparelho, navegador e domínio dos registros antigos. Em **Minha conta e backups**, confira a conta, escolha **Revisar registros antigos deste navegador** e confirme a prévia. A migração preserva os originais e sinaliza itens sem correspondência.
-- Para recuperar os dados em outro aparelho, entre na mesma conta. Para uma cópia manual, use **Exportar JSON** e **Restaurar arquivo JSON**. A prévia permite escolher quais valores prevalecem em conflitos. Se outra sessão alterar o treino durante a edição, exporte sua cópia, recarregue os dados e importe o arquivo para comparar.
-- Para verificar a instalação, salve 12,5 kg e 10 repetições, recarregue e confira o calendário. Verifique em outro navegador se a mesma conta recupera os valores e se uma segunda conta tem histórico próprio. Importe o mesmo arquivo duas vezes e confira que a segunda prévia informa zero alterações.
+- Para migrar, use o mesmo aparelho, navegador e domínio dos registros antigos. Em **Perfil → Minha conta e backups**, confira a conta, escolha **Revisar registros antigos deste navegador** e confirme a prévia. A migração preserva os originais e sinaliza itens sem correspondência.
+- Para recuperar os dados de uma conta verificada em outro aparelho, entre pelo link da mesma conta. Para uma cópia manual, use **Exportar JSON** e **Restaurar arquivo JSON**. A prévia permite escolher quais valores prevalecem em conflitos. Se outra sessão alterar o treino durante a edição, exporte sua cópia, recarregue os dados e importe o arquivo para comparar.
+- Para verificar a instalação, salve 12,5 kg e 10 repetições, recarregue e confira o calendário. No acesso por link, verifique em outro navegador se a mesma conta recupera os valores e se uma segunda conta tem histórico próprio. Importe o mesmo arquivo duas vezes e confira que a segunda prévia informa zero alterações.
 
 ## Atualizar a ficha
 

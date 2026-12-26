@@ -59,7 +59,7 @@ export function ExerciseLog({ log, children }: LogProps) {
   }
 
   return (
-    <div className="rounded-xl border border-slate-700 bg-slate-900">
+    <div className="exercise" data-done={progress === exercise.sets}>
       <button
         type="button"
         aria-expanded={open}
@@ -70,7 +70,7 @@ export function ExerciseLog({ log, children }: LogProps) {
       >
         {children}
         <span className="ml-auto shrink-0 text-center text-xs">
-          <span className="block rounded-lg bg-slate-800 px-2 py-2 font-semibold">{open ? "Fechar" : "Registrar"}</span>
+          <span className="record-action block rounded-lg px-2 py-2 font-semibold">{open ? "Fechar" : progress === exercise.sets ? "✓ Editar" : "Registrar"}</span>
           <span className="mt-1 block text-slate-300">{progress} de {exercise.sets} séries</span>
         </span>
       </button>

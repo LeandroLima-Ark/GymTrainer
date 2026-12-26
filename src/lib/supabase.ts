@@ -4,7 +4,9 @@ import { logKey, logSchema, type Logs } from "./logs";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 export const configured = Boolean(url && key && /^https?:\/\//.test(url));
-export const supabase = configured && url && key && typeof window !== "undefined" ? createClient(url, key) : null;
+export const supabase = configured && url && key && typeof window !== "undefined" ? createClient(url, key, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+}) : null;
 
 export async function fetchLogs(owner: string) {
   const logs: Logs = {};
