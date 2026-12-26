@@ -28,6 +28,17 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
 Sem as variáveis, a aplicação funciona em modo de consulta e permite exportar dados antigos.
 
+## Entrar com Google
+
+O GymTrainer usa o fluxo OAuth do [Supabase com Google](https://supabase.com/docs/guides/auth/social-login/auth-google). O link por e-mail continua disponível.
+
+1. No Supabase, em **Authentication → Sign In / Providers → Google**, copie a **Callback URL** do projeto. Ela termina em `/auth/v1/callback`.
+2. No [Google Auth Platform](https://console.cloud.google.com/auth/overview), selecione ou crie um projeto. Configure **Branding** com o nome GymTrainer e o e-mail de suporte. Para uma conta pessoal, selecione **External** em **Audience** e adicione sua conta de teste se estiver em **Testing**. Em **Data Access**, confira os escopos `openid`, `userinfo.email` e `userinfo.profile`.
+3. Em **Clients → Create client**, escolha **Web application**. Em **Authorized JavaScript origins**, informe a origem do GymTrainer em produção, sem caminho ou barra final. Para desenvolvimento, inclua também `http://localhost:3000`. Em **Authorized redirect URIs**, cole a **Callback URL** do Supabase.
+4. Crie o cliente e copie o **Client ID** e o **Client Secret** para o provedor Google no Supabase. Habilite o provedor e salve. Mantenha o segredo apenas no painel do provedor.
+5. Em **Authentication → URL Configuration**, confira o domínio de produção em **Site URL** e a raiz com barra final em **Redirect URLs**. O app volta para a raiz da origem usada no login. Se estiver testando localmente, autorize também `http://localhost:3000/`.
+6. Teste **Continuar com o Google** usando o mesmo e-mail verificado da conta existente para acessar os treinos anteriores. Se ainda tiver um perfil anônimo, conclua a vinculação por e-mail no aparelho original antes de entrar com o Google.
+
 ## Rodar localmente
 
 Com Node.js 24 e npm instalados, execute na pasta que contém o `package.json`:
@@ -41,7 +52,7 @@ Abra [localhost:3000](http://localhost:3000). Para verificar o código, execute 
 
 ## Registros e backups
 
-- Use **Enviar link de acesso** e abra a mensagem no navegador em que vai treinar. A sessão permanece ativa e é renovada automaticamente. Depois de sair, perder a sessão ou trocar de navegador, peça um novo link para o mesmo e-mail.
+- Use **Continuar com o Google** ou escolha **Enviar link de acesso** e abra a mensagem no navegador em que vai treinar. A sessão permanece ativa e é renovada automaticamente. Depois de sair, perder a sessão ou trocar de navegador, use a mesma conta Google ou peça um novo link para o mesmo e-mail.
 - Se já usava o acesso rápido, confirme o e-mail no navegador original para vincular o histórico. Se o endereço já tiver uma conta, exporte os treinos antes de sair e importe o JSON pelo perfil da conta existente.
 - A gravação de cada exercício cria uma versão na tabela `workout_backups`. Em **Perfil → Recuperar backup automático**, escolha a data do treino, busque uma versão e confira os valores antes de restaurar. As três últimas versões por exercício e data incluem a atual e permanecem disponíveis mesmo se você apagar as séries. Essas cópias ficam no mesmo banco e são excluídas ao apagar a conta. Para uma cópia independente, exporte o JSON e guarde o arquivo em outro serviço ou dispositivo. O arquivo contém os registros atuais, sem o histórico de versões da tabela de backups.
 - Toque em **Registrar** na tela inicial ou na data de hoje do calendário. O app grava as edições no IndexedDB do navegador, separadas por conta. Após uma pausa de 350 ms, envia ao Supabase. Edições ainda não enviadas do mesmo exercício e dia são agrupadas. Se a conexão cair com o treino aberto, continue preenchendo normalmente. Aguarde **Na fila · Offline** ou **Sincronizado** antes de fechar a aba.

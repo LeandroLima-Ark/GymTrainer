@@ -1,20 +1,54 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { downloadBackup } from "@/lib/backup";
 import { fetchLogs, supabase } from "@/lib/supabase";
+import { GoogleIcon } from "@/components/icons";
 import { Brand } from "./header";
 
 export function Login({ legacy }: { legacy?: User }) {
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(() => {
+    if (typeof window === "undefined") return "";
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    return params.has("error") || new URLSearchParams(window.location.search).has("error")
+      ? "O acesso não foi concluído. Tente novamente com o Google ou peça um novo link por e-mail."
+      : "";
+  });
+  const [redirecting, setRedirecting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState("");
   const [exported, setExported] = useState(false);
 
+  useEffect(() => {
+    // A browser can restore the login page from its cache after Back.
+    function reset() { setRedirecting(false); }
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
+  async function enterWithGoogle() {
+    if (!supabase || legacy || busy || redirecting) return;
+    setMessage("");
+    setRedirecting(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin + "/",
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (error) throw error;
+    } catch {
+      setRedirecting(false);
+      setMessage("Não foi possível abrir o Google. Tente novamente ou use o e-mail.");
+    }
+  }
+
   async function enter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase || busy) return;
+    if (!supabase || busy || redirecting) return;
     const email = String(new FormData(event.currentTarget).get("email")).trim();
     setBusy(true);
     setMessage("");
@@ -30,8 +64,10 @@ export function Login({ legacy }: { legacy?: User }) {
       const code = (error as { code?: string }).code;
       if (code === "email_exists" || code === "user_already_exists") {
         setMessage("E-mail já cadastrado. Use outro endereço ou exporte os treinos antes de entrar na conta existente.");
-      } else if (code === "over_email_send_rate_limit" || code === "over_request_rate_limit") {
-        setMessage("Aguarde um minuto antes de pedir outro link.");
+      } else if (code === "over_email_send_rate_limit") {
+        setMessage("Limite de envios atingido. Confira a caixa de entrada e o spam ou tente mais tarde.");
+      } else if (code === "over_request_rate_limit") {
+        setMessage("Muitas tentativas. Aguarde antes de pedir outro link.");
       } else {
         setMessage("Não foi possível enviar o link. Confira o endereço e a conexão e tente novamente.");
       }
@@ -79,7 +115,14 @@ export function Login({ legacy }: { legacy?: User }) {
         ) : (
           <>
             <h1>{legacy ? "Vincular meus treinos" : "Entrar"}</h1>
-            <p>{legacy ? "Confirme seu e-mail para manter o histórico deste perfil e acessá-lo em outros aparelhos." : "Receba um link de acesso por e-mail. Você continua conectado neste navegador."}</p>
+            <p>{legacy ? "Confirme seu e-mail para manter o histórico deste perfil e acessá-lo em outros aparelhos." : "Para acessar seus treinos, use o mesmo e-mail de sempre."}</p>
+            {!legacy && <>
+              <button className="google-login" type="button" disabled={busy || redirecting} onClick={enterWithGoogle}>
+                <GoogleIcon />
+                {redirecting ? "Abrindo Google…" : "Continuar com o Google"}
+              </button>
+              <div className="login-divider">ou</div>
+            </>}
             <label htmlFor="email">E-mail</label>
             <div className="email-field">
               <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
@@ -88,7 +131,7 @@ export function Login({ legacy }: { legacy?: User }) {
               <input id="email" type="email" autoComplete="email" autoCapitalize="none" name="email"
                 defaultValue={legacy?.user_metadata.profile_email ?? ""} placeholder="voce@exemplo.com" required maxLength={254}/>
             </div>
-            <button className="primary" disabled={busy}>
+            <button className="primary" disabled={busy || redirecting}>
               {busy ? "Aguarde…" : "Enviar link de acesso"} <span aria-hidden="true">→</span>
             </button>
             <small>Seus treinos são salvos automaticamente na sua conta.</small>
