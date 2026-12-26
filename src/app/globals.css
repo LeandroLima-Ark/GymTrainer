@@ -121,3 +121,15 @@ progress::-moz-progress-bar { background: var(--accent); }
   .exercise img { width: 53px; }
   .sync { font-size: 11px; }
 }
+
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+@media (max-width: 849px) {
+  nav {
+    padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
+  }
+}
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .install-app { display: none; }
+}

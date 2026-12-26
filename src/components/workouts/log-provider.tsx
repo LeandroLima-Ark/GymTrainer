@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { configured, saveLogs, supabase } from "@/lib/supabase";
 import { useJournalSync } from "@/hooks/use-journal-sync";
 import { displayDate, type Log, type Logs } from "@/lib/logs";
+import { InstallApp } from "../layout/install-app";
 import { Header } from "../layout/header";
 import { Login } from "../layout/login";
 import { BackupPanel } from "./backup-panel";
@@ -92,6 +93,7 @@ function JournalProvider({ user, children }: { user: User; children: ReactNode }
         </div>
         <p className="break-all text-indigo-200">{user.email}</p>
         <p>Seus treinos são salvos automaticamente na sua conta.</p>
+        <InstallApp />
         <BackupPanel owner={user.id} restore={restore} disabled={disabled} />
         {exitError && <p role="alert">{exitError}</p>}
         <button className="min-h-11 text-rose-300 disabled:opacity-50" disabled={sync.dirty || importing || !sync.ready}
