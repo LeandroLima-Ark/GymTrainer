@@ -9,6 +9,7 @@ import { displayDate, logKey, type Log, type Logs } from "@/lib/logs";
 import { InstallApp } from "../layout/install-app";
 import { Header } from "../layout/header";
 import { Login } from "../layout/login";
+import { PlanProvider } from "./plan-provider";
 import { BackupPanel } from "./backup-panel";
 import { downloadBackup, readLegacy } from "@/lib/backup";
 
@@ -51,7 +52,7 @@ export function LogProvider({ children }: { children: ReactNode }) {
     <>
       <Header status="Consulta" />
       {!configured && <SetupNotice />}
-      {children}
+      <PlanProvider>{children}</PlanProvider>
     </>
   );
 }
@@ -136,7 +137,7 @@ function JournalProvider({ user, children }: { user: User; children: ReactNode }
           <button className="ml-2 min-h-11 underline" onClick={sync.retry}>Tentar novamente</button>
         </div>
       ) : null}
-      {children}
+      <PlanProvider owner={user.id}>{children}</PlanProvider>
     </JournalContext.Provider>
   );
 }

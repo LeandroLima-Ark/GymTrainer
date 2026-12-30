@@ -1,28 +1,18 @@
-import Image from "next/image";
+import { ExercisePhoto } from "./exercise-photo";
 import { useLocalDay } from "@/hooks/use-local-day";
 import { sessionFor, suggestedRoutine, trainingWeek } from "@/lib/training-week";
 import type { Exercise } from "@/data/weekly-workouts";
-import { exercisePhotos } from "@/data/exercise-photos";
 import { blankLog, completed, dateKey, describeRow, rowLabel, type Log } from "@/lib/logs";
 import { ExerciseLog } from "./exercise-log";
+import { usePlans } from "./plan-provider";
 import { useJournal } from "./log-provider";
 
 type WorkoutProps = { date: Date; layout?: "home" | "agenda"; canLog?: boolean };
 
 function ExerciseSummary({ exercise, compact }: { exercise: Exercise; compact: boolean }) {
-  const photo = exercisePhotos[exercise.id];
   return (
     <>
-      {photo && (
-        <Image
-          src={`/exercises/${photo}.jpg`}
-          alt=""
-          width={112}
-          height={88}
-          sizes={compact ? "64px" : "(min-width: 640px) 96px, 76px"}
-          className={compact ? "h-auto w-16 shrink-0 rounded-lg" : "h-auto w-19 shrink-0 rounded-lg sm:w-24"}
-        />
-      )}
+      <ExercisePhoto id={exercise.id} compact={compact} />
       <span className="min-w-0 break-words">
         <span className="block font-semibold">{exercise.name}</span>
         <span className="mt-1 block text-sm text-slate-300">{exercise.prescription}</span>
@@ -49,12 +39,13 @@ function RecordedSets({ log }: { log: Log }) {
 
 export function WorkoutForDate({ date, layout = "home", canLog = layout === "home" }: WorkoutProps) {
   const { logs, update, choices, choose, weekStart } = useJournal();
+  const { plans } = usePlans();
   const agenda = layout === "agenda";
   const today = useLocalDay();
   const isToday = today !== null && dateKey(new Date(today)) === dateKey(date);
-  const { day, routine, planned: scheduled, records } = sessionFor(date, logs);
-  const week = trainingWeek(date);
-  const suggestion = isToday && weekStart === week[0].source ? suggestedRoutine(date, logs) : scheduled;
+  const { day, routine, planned: scheduled, records } = sessionFor(date, logs, plans);
+  const week = trainingWeek(date, plans);
+  const suggestion = isToday && weekStart === week[0].source ? suggestedRoutine(date, logs, plans) : scheduled;
   const workout = records.length ? routine : week.find(item => item.source === choices[day]) ?? suggestion;
   const title = records.find(log => log.title)?.title || workout.title;
   const switched = workout.source !== day;

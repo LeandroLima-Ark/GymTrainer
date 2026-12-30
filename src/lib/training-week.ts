@@ -1,4 +1,4 @@
-import { workoutForDate } from "@/data/weekly-workouts";
+import { scheduledWorkout, planAt, type Plan } from "./plans";
 import { completed, dateKey, type Logs } from "./logs";
 
 export function offsetDate(date: Date, offset: number) {
@@ -9,19 +9,19 @@ export function monday(date: Date) {
   return offsetDate(date, -((date.getDay() + 6) % 7));
 }
 
-export function trainingWeek(date: Date) {
+export function trainingWeek(date: Date, plans: Plan[] = []) {
   const start = monday(date);
   return Array.from({ length: 7 }, (_, index) => {
     const source = offsetDate(start, index);
-    return { ...workoutForDate(source), source: dateKey(source), index };
+    return { ...scheduledWorkout(source, plans), source: dateKey(source), index };
   });
 }
 
 export type Routine = ReturnType<typeof trainingWeek>[number];
 
-export function sessionFor(date: Date, logs: Logs) {
+export function sessionFor(date: Date, logs: Logs, plans: Plan[] = []) {
   const day = dateKey(date);
-  const week = trainingWeek(date);
+  const week = trainingWeek(date, plans);
   const planned = week[(date.getDay() + 6) % 7];
   const records = Object.values(logs).filter(log => log.date === day);
   // Logs from before flexible scheduling did not carry a source date.
@@ -39,14 +39,16 @@ export function sessionFor(date: Date, logs: Logs) {
 }
 
 // A recorded session stays on its actual date. Catch-up never crosses Sunday.
-export function suggestedRoutine(today: Date, logs: Logs) {
-  const { routine, planned, records } = sessionFor(today, logs);
+export function suggestedRoutine(today: Date, logs: Logs, plans: Plan[] = []) {
+  const { routine, planned, records } = sessionFor(today, logs, plans);
   if (records.length || planned.index === 0 || planned.index === 6) return routine;
-  const week = trainingWeek(today);
+  const week = trainingWeek(today, plans);
+  // Fixed schedules take precedence over catch-up, including partial weeks.
+  if (week.some(item => item.index <= planned.index && planAt(plans, item.source)?.days.some(Boolean))) return planned;
   const used = new Set<number>();
   let next = planned.index - 1;
   for (let i = 0; i < planned.index; i++) {
-    const session = sessionFor(offsetDate(today, i - planned.index), logs);
+    const session = sessionFor(offsetDate(today, i - planned.index), logs, plans);
     if (!session.records.length || session.routine.rest) continue;
     used.add(session.routine.index);
     // Doing a future session early must not discard the rest of the week.

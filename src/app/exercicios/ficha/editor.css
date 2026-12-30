@@ -1,0 +1,39 @@
+.editor label { color: #cedafa; font-size: 13px; font-weight: 550; min-width: 0; }
+.editor :is(input, select) {
+  width: 100%; min-width: 0; min-height: 46px; padding: 8px; margin-top: 4px;
+  background: #09142b; color: white; border: 1px solid #374a70; border-radius: 11px;
+  font-size: 16px; font-weight: 450; text-overflow: ellipsis;
+}
+.editor .primary {
+  display: block; width: 100%; min-height: 48px; border-radius: 14px;
+  background: #b6c8ff; color: #0b1938; font-weight: 700;
+}
+.editor .plan-card .primary { background: #203560; color: #ccdaff; }
+.weekday {
+  display: grid; place-items: center; background: #142341; color: #bbcefa;
+  min-height: 54px; padding: 7px 0; font-size: 13px; font-weight: 700; border-radius: 12px;
+}
+.weekday[aria-pressed=true] { background: #adc2ff; color: #09152f; }
+.weekday span { width: 5px; height: 5px; border-radius: 50%; }
+.weekday span[data-active=true] { background: currentColor; }
+.save-plan {
+  position: sticky; bottom: calc(69px + env(safe-area-inset-bottom)); padding: 12px 0;
+  background: linear-gradient(transparent, var(--base) 12%); z-index: 5;
+}
+@media (min-width: 850px) { .save-plan { bottom: 0; } }
+.editor :is(input, select, button) { scroll-margin-bottom: 190px; }
+.picker {
+  margin: auto; background: #101c33; color: white; border: 1px solid #34496e;
+  border-radius: 22px; width: min(96%, 560px); height: min(90dvh, 760px); padding: 14px;
+}
+.picker[open] { display: flex; flex-direction: column; gap: 10px; }
+.picker::backdrop { background: #020819c9; backdrop-filter: blur(5px); }
+.match {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 6px;
+  text-align: left; font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--line);
+}
+.match[aria-pressed=true] { background: #233864; border-radius: 12px; }
+@media (max-height: 520px) {
+  .picker { height: 100dvh; padding: 6px; }
+  .picker[open] { gap: 2px; }
+}

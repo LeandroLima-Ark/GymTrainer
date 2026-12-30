@@ -1,4 +1,5 @@
-import { weeklyWorkouts } from "@/data/weekly-workouts";
+import { scheduledWorkout } from "@/lib/plans";
+import { usePlans } from "@/components/workouts/plan-provider";
 import { sessionFor } from "@/lib/training-week";
 import { dateKey } from "@/lib/logs";
 import { useJournal } from "@/components/workouts/log-provider";
@@ -9,6 +10,7 @@ const monthFormat = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "num
 type CalendarProps = { date: Date; today: Date; onSelect: (date: Date) => void };
 
 export function MonthCalendar({ date, today, onSelect }: CalendarProps) {
+  const { plans } = usePlans();
   const { logs } = useJournal();
   const recordedDays = new Set(Object.values(logs).map(log => log.date));
   const year = date.getFullYear();
@@ -17,7 +19,7 @@ export function MonthCalendar({ date, today, onSelect }: CalendarProps) {
   const lastDay = new Date(year, month + 1, 0).getDate();
   const monthPrefix = dateKey(date).slice(0, 7);
   const sessions = [...recordedDays].filter(day => day.startsWith(monthPrefix))
-    .map(day => sessionFor(new Date(day + "T00:00:00"), logs));
+    .map(day => sessionFor(new Date(day + "T00:00:00"), logs, plans));
   const series = sessions.reduce((sum, entry) => sum + entry.done, 0);
   const weekCount = Math.ceil((firstWeekday + lastDay) / 7);
 
@@ -50,9 +52,10 @@ export function MonthCalendar({ date, today, onSelect }: CalendarProps) {
                 const day = week * 7 + column - firstWeekday + 1;
                 const selectedDate = new Date(year, month, day);
                 const session = sessions.find(entry => entry.day === dateKey(selectedDate));
-                const state = session ? session.complete ? "done" : "partial" : weeklyWorkouts[column].rest ? "rest" : "empty";
+                const rest = scheduledWorkout(selectedDate, plans).rest;
+                const state = session ? session.complete ? "done" : "partial" : rest ? "rest" : "empty";
                 const status = session ? session.routine.title + ", " + session.done + " de " + session.total + " séries"
-                  : weeklyWorkouts[column].rest ? "Descanso" : selectedDate < today ? "Sem registro" : "Previsto";
+                  : rest ? "Descanso" : selectedDate < today ? "Sem registro" : "Previsto";
                 return (
                   <td key={weekday} className="py-0.5">
                     {day >= 1 && day <= lastDay && (

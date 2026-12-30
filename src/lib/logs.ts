@@ -15,18 +15,20 @@ const rowSchema = z.object({
   amount: z.number().int().nonnegative().nullable(),
 }).strict();
 
+export const exerciseSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,100}$/),
+  name: z.string().min(1).max(200),
+  sets: z.number().int().min(1).max(50),
+  prescription: z.string().max(200),
+  unit: z.enum(["reps", "minutes", "seconds"]),
+  combined: z.boolean(),
+}).strict();
+
 export const logSchema = z.object({
   date: z.iso.date(),
   plannedDate: z.iso.date().optional(),
   title: z.string().max(200),
-  exercise: z.object({
-    id: z.string().regex(/^[a-z0-9-]{1,100}$/),
-    name: z.string().min(1).max(200),
-    sets: z.number().int().min(1).max(50),
-    prescription: z.string().max(200),
-    unit: z.enum(["reps", "minutes", "seconds"]),
-    combined: z.boolean(),
-  }).strict(),
+  exercise: exerciseSchema,
   rows: z.array(rowSchema).max(150),
 }).strict().refine(log => log.rows.length === log.exercise.sets * phaseCount(log.exercise) && hasData(log));
 

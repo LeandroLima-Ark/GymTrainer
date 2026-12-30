@@ -26,7 +26,7 @@ export function Header({ status, onProfile }: { status: string; onProfile?: () =
       <Link href="/" aria-label="GymTrainer — página inicial"><Brand /></Link>
       <nav aria-label="Principal">
         {routes.map(([href, label, Icon]) => (
-          <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>
+          <Link key={href} href={href} aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}>
             <Icon />{label}
           </Link>
         ))}
