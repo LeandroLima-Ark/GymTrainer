@@ -11,7 +11,7 @@ export default function Privacy() {
     <article className="mt-5 space-y-4 leading-relaxed [&_h2]:pt-3 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-white">
       <p>O GymTrainer é um diário de exercícios. A ficha inicial é um exemplo editável, sem avaliação individual.</p>
       <h2>O que fica na sua conta</h2>
-      <p>O Supabase gerencia sua identificação e e-mail. Ao escolher o Google, o login usa seu e-mail e perfil básico.
+      <p>O Supabase gerencia sua identificação e e-mail. O acesso é exclusivo pelo Google e usa seu e-mail e perfil básico.
         O app guarda suas fichas, exercícios, datas, cargas, repetições, horários e durações para exibir sua rotina e histórico.</p>
       <p>Os registros não são públicos. Cada conta acessa seus próprios dados no app.
         A Vercel hospeda o site e o Supabase armazena os registros. Esses serviços podem processar

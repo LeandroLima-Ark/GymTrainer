@@ -25,7 +25,7 @@ Na tela **Hoje**, inicie e finalize treino e cardio separadamente. Apenas um con
 2. Execute uma vez a [migração de backups](supabase/migrations/202612260001_workout_backups.sql) no **SQL Editor**. Se já instalou a primeira migração, execute somente a segunda. Ela copia os registros existentes e cria um gatilho para os próximos salvamentos.
 3. Execute a [migração de retenção](supabase/migrations/202612260002_limit_workout_backups.sql). Se já executou as duas primeiras, rode apenas esta. Ela mantém as três cópias mais recentes por usuário, data e exercício, exclui as versões excedentes e cria um índice para consultar a última sessão. Os registros principais ficam intactos.
 4. Execute a [migração de fichas semanais](supabase/migrations/202612270001_weekly_plans.sql). Se as três anteriores já foram aplicadas, execute apenas esta. A tabela `weekly_plans` separa as fichas por conta e data de início.
-5. Em **Authentication → Sign In / Providers**, habilite **Email**, **Confirm email** e novos cadastros. Mantenha os modelos de confirmação, link de acesso e mudança de e-mail com o link de confirmação padrão. O app não cria mais sessões anônimas.
+5. Em **Authentication → Sign In / Providers**, habilite novos cadastros e somente o provedor Google. Desative o provedor Email e o acesso anônimo.
 6. Em **Authentication → URL Configuration**, defina o endereço principal do site em **Site URL**. Adicione às **Redirect URLs** a raiz do domínio de produção e `http://localhost:3000/`.
 7. Copie [.env.example](.env.example) para `.env.local`. Em **Connect** ou **Settings → API Keys**, obtenha a URL do projeto e a chave pública. Preencha as duas variáveis abaixo e reinicie o servidor. Nunca use uma chave secreta ou `service_role` em variáveis públicas.
 
@@ -38,14 +38,14 @@ Sem as variáveis, a aplicação funciona em modo de consulta e permite exportar
 
 ## Entrar com Google
 
-O GymTrainer usa o fluxo OAuth do [Supabase com Google](https://supabase.com/docs/guides/auth/social-login/auth-google). O link por e-mail continua disponível.
+O GymTrainer usa o fluxo OAuth do [Supabase com Google](https://supabase.com/docs/guides/auth/social-login/auth-google). O Google é a única opção de login.
 
 1. No Supabase, em **Authentication → Sign In / Providers → Google**, copie a **Callback URL** do projeto. Ela termina em `/auth/v1/callback`.
-2. No [Google Auth Platform](https://console.cloud.google.com/auth/overview), selecione ou crie um projeto. Configure **Branding** com o nome GymTrainer e o e-mail de suporte. Para uma conta pessoal, selecione **External** em **Audience** e adicione sua conta de teste se estiver em **Testing**. Em **Data Access**, confira os escopos `openid`, `userinfo.email` e `userinfo.profile`.
+2. No [Google Auth Platform](https://console.cloud.google.com/auth/overview), selecione ou crie um projeto. Configure **Branding** com o nome GymTrainer e o e-mail de suporte. Para uma conta pessoal, selecione **External** em **Audience** e use **Publish app** para mudar de **Testing** para **In production**. Em **Data Access**, confira os escopos `openid`, `userinfo.email` e `userinfo.profile`.
 3. Em **Clients → Create client**, escolha **Web application**. Em **Authorized JavaScript origins**, informe a origem do GymTrainer em produção, sem caminho ou barra final. Para desenvolvimento, inclua também `http://localhost:3000`. Em **Authorized redirect URIs**, cole a **Callback URL** do Supabase.
 4. Crie o cliente e copie o **Client ID** e o **Client Secret** para o provedor Google no Supabase. Habilite o provedor e salve. Mantenha o segredo apenas no painel do provedor.
 5. Em **Authentication → URL Configuration**, confira o domínio de produção em **Site URL** e a raiz com barra final em **Redirect URLs**. O app volta para a raiz da origem usada no login. Se estiver testando localmente, autorize também `http://localhost:3000/`.
-6. Teste **Continuar com o Google** usando o mesmo e-mail verificado da conta existente para acessar os treinos anteriores. Se ainda tiver um perfil anônimo, conclua a vinculação por e-mail no aparelho original antes de entrar com o Google.
+6. Teste **Continuar com o Google** usando o mesmo e-mail verificado da conta existente para acessar os treinos anteriores. Se ainda tiver um perfil anônimo, exporte as séries antes de sair.
 
 ## Rodar localmente
 
@@ -60,15 +60,15 @@ Abra [localhost:3000](http://localhost:3000). Para verificar o código, execute 
 
 ## Registros e backups
 
-- Use **Continuar com o Google** ou escolha **Enviar link de acesso** e abra a mensagem no navegador em que vai treinar. A sessão permanece ativa e é renovada automaticamente. Depois de sair, perder a sessão ou trocar de navegador, use a mesma conta Google ou peça um novo link para o mesmo e-mail.
-- Se já usava o acesso rápido, confirme o e-mail no navegador original para vincular o histórico. Se o endereço já tiver uma conta, exporte os treinos antes de sair e importe o JSON pelo perfil da conta existente.
+- Use **Continuar com o Google**. A sessão é renovada automaticamente. Em outros aparelhos, escolha a mesma conta Google.
+- Se usava o acesso anônimo, exporte as séries no aparelho original e importe o arquivo em Perfil após entrar com o Google.
 - A gravação de cada exercício cria uma versão na tabela `workout_backups`. Em **Perfil → Recuperar backup automático**, escolha a data do treino, busque uma versão e confira os valores antes de restaurar. As três últimas versões por exercício e data incluem a atual e permanecem disponíveis mesmo se você apagar as séries. Essas cópias ficam no mesmo banco e são excluídas ao apagar a conta. Para uma cópia independente, exporte o JSON e guarde o arquivo em outro serviço ou dispositivo. O arquivo contém os registros atuais, sem o histórico de versões da tabela de backups.
 - Toque em **Registrar** na tela inicial ou na data de hoje do calendário. O app grava as edições no IndexedDB do navegador, separadas por conta. Após uma pausa de 350 ms, envia ao Supabase. Edições ainda não enviadas do mesmo exercício e dia são agrupadas. Se a conexão cair com o treino aberto, continue preenchendo normalmente. Aguarde **Na fila · Offline** ou **Sincronizado** antes de fechar a aba.
 - Com o app aberto, o envio recomeça quando a conexão volta. Se fechou a aba, abra o app novamente no mesmo navegador e domínio com a mesma conta. Não limpe os dados do site enquanto houver pendências. O site precisa de internet para carregar pela primeira vez e para autenticar. A fila não executa com a aba fechada.
 - A tela inicial consulta os registros da segunda-feira até hoje para sugerir a próxima ficha. O calendário busca o mês em exibição e abrir um exercício consulta somente sua última sessão compatível. A exportação e a comparação de arquivos de importação consultam o histórico completo sob demanda.
 - As séries contam quando todas as etapas têm repetições ou tempo acima de zero. A opção de carga anterior preenche apenas pesos vazios da última sessão compatível. Consulte os resultados em datas passadas pelo calendário.
 - A leitura de registros antigos sem identificação de conta está disponível somente no ambiente de desenvolvimento. No site público, importe apenas arquivos próprios.
-- Para recuperar os dados de uma conta verificada em outro aparelho, entre pelo link da mesma conta. Para uma cópia manual, use **Exportar séries em JSON** e **Restaurar séries em JSON**. A prévia permite escolher quais valores prevalecem em conflitos. Se houver conflito no envio de uma série, escolha se deseja manter o exercício deste aparelho ou a versão do banco.
+- Para recuperar os dados de uma conta verificada em outro aparelho, entre com a mesma conta Google. Para uma cópia manual, use **Exportar séries em JSON** e **Restaurar séries em JSON**. A prévia permite escolher quais valores prevalecem em conflitos. Se houver conflito no envio de uma série, escolha se deseja manter o exercício deste aparelho ou a versão do banco.
 - Para verificar a instalação, salve 12,5 kg e 10 repetições, recarregue e confira o calendário. No acesso por link, verifique em outro navegador se a mesma conta recupera os valores e se uma segunda conta tem histórico próprio. Importe o mesmo arquivo duas vezes e confira que a segunda prévia informa zero alterações.
 
 ## Ajustar a semana
@@ -97,7 +97,7 @@ O catálogo usa 873 entradas com foto do [Free Exercise DB](https://github.com/y
 
 1. Confirme o commit na Vercel e execute `node scripts/check-production.mjs` com Node 24. O teste consulta as rotas, os cabeçalhos, o manifesto e as dimensões dos ícones, sem criar contas.
 2. Em um perfil de navegador isolado, entre com uma conta externa autorizada para teste. Monte uma ficha, registre uma série, finalize o cronômetro e confira a sincronização em outro aparelho. Saia e confirme que outra conta começa sem esses registros.
-3. Para links de acesso fora da equipe, configure [SMTP de produção](https://supabase.com/docs/guides/auth/auth-smtp) no Supabase e teste o recebimento e o retorno ao domínio. Não publique as credenciais SMTP.
+3. Confirme que o Google é o único provedor ativo no Supabase e que o OAuth está em produção no projeto Google Cloud correto.
 4. Verifique avisos de segurança e consumo no Supabase. As versões de séries ficam no mesmo banco. Mantenha cópias independentes e teste a recuperação fora de produção.
 5. Em Perfil, **Baixar meus dados** reúne séries, versões, fichas e intervalos sincronizados para consulta. Para solicitações recebidas em contato.arkno@gmail.com, verifique a titularidade antes de qualquer alteração. A exclusão de conta é manual. Nunca solicite tokens ou senha.
 
