@@ -1,5 +1,6 @@
 import { fetchLogs } from "@/lib/supabase";
 import { CloudBackups } from "./cloud-backups";
+import { exportAccount } from "@/lib/account-export";
 import { useState } from "react";
 import { downloadBackup, mergeLogs, parseBackup, readLegacy } from "@/lib/backup";
 import { describeRow, displayDate, rowLabel, type Logs } from "@/lib/logs";
@@ -52,11 +53,22 @@ export function BackupPanel({ owner, disabled, restore }: Props) {
   return (
     <div className="space-y-3">
       <CloudBackups owner={owner} disabled={disabled || busy} restore={restore} />
+      <details>
+        <summary className="min-h-11 py-3 text-highlight">Baixar meus dados</summary>
+        <p>Inclui as séries, fichas, tempos e versões já sincronizados. É um arquivo para consulta. Para restaurar séries, use a exportação de séries abaixo.</p>
+        <button className="mt-2 min-h-11 rounded-lg bg-zinc-700 px-3" disabled={disabled || busy} onClick={async () => {
+          setBusy(true);
+          setMessage("");
+          try { await exportAccount(owner); }
+          catch { setMessage("Não foi possível exportar seus dados. Confira a conexão e tente novamente."); }
+          finally { setBusy(false); }
+        }}>Baixar dados sincronizados</button>
+      </details>
       <button className="min-h-11 rounded-lg bg-zinc-700 px-3" disabled={disabled || busy} onClick={() => load(downloadBackup)}>
-        Exportar JSON
+        Exportar séries em JSON
       </button>
       <fieldset disabled={disabled || busy} className="grid min-w-0 gap-3 disabled:opacity-60">
-        <button className="min-h-11 rounded-lg border border-zinc-600" onClick={() => {
+        {process.env.NODE_ENV === "development" && <button className="min-h-11 rounded-lg border border-zinc-600" onClick={() => {
           try {
             const result = readLegacy(localStorage);
             review(result.logs, result.skipped);
@@ -64,8 +76,8 @@ export function BackupPanel({ owner, disabled, restore }: Props) {
             setPreview(undefined);
             setMessage("Não foi possível ler os registros deste navegador.");
           }
-        }}>Revisar registros antigos deste navegador</button>
-        <label>Restaurar arquivo JSON
+        }}>Revisar registros antigos deste navegador</button>}
+        <label>Restaurar séries em JSON
           <input type="file" accept=".json,application/json" className="block w-full py-2 file:mr-2 file:rounded file:bg-zinc-700 file:p-2"
             onChange={async event => {
               const file = event.target.files?.[0];

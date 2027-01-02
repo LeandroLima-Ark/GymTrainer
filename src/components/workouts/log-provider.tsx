@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
+import { usePathname } from "next/navigation";
 import { configured, saveLogs, supabase } from "@/lib/supabase";
 import { useJournalSync } from "@/hooks/use-journal-sync";
 import { withPending, type Pending } from "@/lib/offline-journal";
@@ -39,6 +40,7 @@ export function HistoryScope({ records, children, onEdit }: {
 export const useJournal = () => useContext(JournalContext);
 
 export function LogProvider({ children }: { children: ReactNode }) {
+  const path = usePathname();
   const [user, setUser] = useState<User | null>();
   useEffect(() => {
     if (!supabase) return;
@@ -46,6 +48,7 @@ export function LogProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  if (path === "/privacidade") return children;
   if (user?.is_anonymous) return <Login key={user.id} legacy={user} />;
   if (user) return <JournalProvider key={user.id} user={user}>{children}</JournalProvider>;
   if (configured) return user === null ? <Login /> : <p className="m-auto" role="status">Abrindo GymTrainer…</p>;
@@ -112,6 +115,7 @@ function JournalProvider({ user, children }: { user: User; children: ReactNode }
         </div>
         <p className="break-all text-highlight">{user.email}</p>
         <p>Seus treinos são salvos automaticamente na sua conta.</p>
+        <a className="inline-flex min-h-11 items-center text-highlight underline" href="/privacidade">Privacidade e uso dos dados</a>
         <InstallApp />
         <BackupPanel owner={user.id} restore={restore} disabled={disabled} />
         {exitError && <p role="alert">{exitError}</p>}

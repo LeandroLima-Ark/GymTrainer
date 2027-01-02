@@ -5,11 +5,15 @@ import { blankLog, logKey, logSchema, type Log, type Logs } from "./logs";
 const format = "gymtrainer/v1";
 
 export function downloadBackup(logs: Logs) {
-  const file = JSON.stringify({ format, logs: Object.values(logs) }, null, 2);
+  downloadJson("gymtrainer.json", { format, logs: Object.values(logs) });
+}
+
+export function downloadJson(filename: string, content: unknown) {
+  const file = JSON.stringify(content, null, 2);
   const url = URL.createObjectURL(new Blob([file], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "gymtrainer.json";
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

@@ -83,6 +83,11 @@ function Editor({ start, current, started }: { started: boolean; start: string; 
       </div>
       <p className="mt-3">{until ? "A ficha padrão volta em " + displayDate(until) + "." : "A semana se repete até você mudar a ficha."}</p>
     </section>
+    {!current && !days.some(Boolean) && <button
+      className="mb-4 min-h-11 w-full rounded-xl border border-zinc-700 text-sm text-highlight"
+      onClick={() => setDays(weeklyWorkouts.map(() => ({ title: "Descanso", rest: true, items: [] })))}>
+      Começar com a semana em branco
+    </button>}
     <div className="mb-4 grid grid-cols-7 gap-1" role="group" aria-label="Dia da semana">
       {weeklyWorkouts.map(({ day }, i) => <button key={day} className="weekday" aria-pressed={index === i}
         aria-label={day + (days[i] ? " personalizado" : "")} onClick={() => select(i)}>

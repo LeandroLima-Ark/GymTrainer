@@ -18,6 +18,12 @@ export function Login({ legacy }: { legacy?: User }) {
   const [redirecting, setRedirecting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState("");
+  const [cooldown, setCooldown] = useState(0);
+  useEffect(() => {
+    if (!cooldown) return;
+    const timer = window.setTimeout(() => setCooldown(value => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
   const [exported, setExported] = useState(false);
 
   useEffect(() => {
@@ -48,7 +54,7 @@ export function Login({ legacy }: { legacy?: User }) {
 
   async function enter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase || busy || redirecting) return;
+    if (!supabase || busy || redirecting || cooldown) return;
     const email = String(new FormData(event.currentTarget).get("email")).trim();
     setBusy(true);
     setMessage("");
@@ -60,13 +66,18 @@ export function Login({ legacy }: { legacy?: User }) {
         : await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo } });
       if (error) throw error;
       setSentTo(email);
+      setCooldown(60);
     } catch (error) {
       const code = (error as { code?: string }).code;
       if (code === "email_exists" || code === "user_already_exists") {
         setMessage("E-mail já cadastrado. Use outro endereço ou exporte os treinos antes de entrar na conta existente.");
+      } else if (code === "email_address_not_authorized" || code === "email_provider_disabled") {
+        setMessage("O link por e-mail não está disponível para este endereço. Continue com o Google.");
       } else if (code === "over_email_send_rate_limit") {
+        setCooldown(60);
         setMessage("Limite de envios atingido. Confira a caixa de entrada e o spam ou tente mais tarde.");
       } else if (code === "over_request_rate_limit") {
+        setCooldown(60);
         setMessage("Muitas tentativas. Aguarde antes de pedir outro link.");
       } else {
         setMessage("Não foi possível enviar o link. Confira o endereço e a conexão e tente novamente.");
@@ -115,7 +126,7 @@ export function Login({ legacy }: { legacy?: User }) {
         ) : (
           <>
             <h1>{legacy ? "Vincular meus treinos" : "Entrar"}</h1>
-            <p>{legacy ? "Confirme seu e-mail para manter o histórico deste perfil e acessá-lo em outros aparelhos." : "Para acessar seus treinos, use o mesmo e-mail de sempre."}</p>
+            <p>{legacy ? "Confirme seu e-mail para manter o histórico deste perfil e acessá-lo em outros aparelhos." : "No primeiro acesso, sua conta é criada automaticamente. Para voltar, use o mesmo e-mail."}</p>
             {!legacy && <>
               <button className="google-login" type="button" disabled={busy || redirecting} onClick={enterWithGoogle}>
                 <GoogleIcon />
@@ -131,8 +142,8 @@ export function Login({ legacy }: { legacy?: User }) {
               <input id="email" type="email" autoComplete="email" autoCapitalize="none" name="email"
                 defaultValue={legacy?.user_metadata.profile_email ?? ""} placeholder="voce@exemplo.com" required maxLength={254}/>
             </div>
-            <button className="primary" disabled={busy || redirecting}>
-              {busy ? "Aguarde…" : "Enviar link de acesso"} <span aria-hidden="true">→</span>
+            <button className="primary" disabled={busy || redirecting || cooldown > 0}>
+              {busy ? "Aguarde…" : cooldown ? "Tente novamente em " + cooldown + " s" : "Enviar link de acesso"} <span aria-hidden="true">→</span>
             </button>
             <small>Seus treinos são salvos automaticamente na sua conta.</small>
           </>
@@ -140,7 +151,8 @@ export function Login({ legacy }: { legacy?: User }) {
         {legacy && <button type="button" className="alternate" disabled={busy} onClick={transfer}>
           {exported ? "Sair e usar uma conta existente" : "Já tenho conta · Exportar treinos"}
         </button>}
-        {message && <p role="alert">{message}</p>}
+        {message && <p role="alert">{message} <a className="underline" href="mailto:contato.arkno@gmail.com">Falar com o suporte</a></p>}
+        <a className="inline-flex min-h-11 items-center text-sm text-highlight underline" href="/privacidade">Privacidade e uso dos dados</a>
       </form>
     </div>
   </main>;

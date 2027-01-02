@@ -8,9 +8,9 @@ type Props = {
   restore: (changes: Logs, before: Logs) => Promise<void>;
 };
 
-async function loadVersions(day: string) {
+async function loadVersions(owner: string, day: string) {
   const { data, error } = await supabase!.from("workout_backups")
-    .select("id,saved_at,payload").eq("workout_date", day).order("id", { ascending: false });
+    .select("id,saved_at,payload").eq("user_id", owner).eq("workout_date", day).order("id", { ascending: false });
   if (error) throw error;
   return data.map(row => ({
     id: String(row.id),
@@ -38,7 +38,7 @@ export function CloudBackups({ owner, disabled, restore }: Props) {
     clear();
     setBusy(true);
     try {
-      const [results, current] = await Promise.all([loadVersions(day), fetchLogs(owner, day)]);
+      const [results, current] = await Promise.all([loadVersions(owner, day), fetchLogs(owner, day)]);
       setBefore(current);
       setVersions(results);
       if (!results.length) setMessage("Nenhuma cópia para esse dia.");

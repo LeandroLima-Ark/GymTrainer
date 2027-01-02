@@ -74,7 +74,7 @@ export function PlanProvider({ owner, children }: { owner?: string; children: Re
       } catch {
         if (active) {
           setStore(local);
-          setWarning("Ficha disponível apenas neste aparelho. Confira a conexão e a migração weekly_plans no Supabase.");
+          setWarning("Não foi possível sincronizar a ficha. Confira sua conexão. As alterações deste aparelho ficam na fila.");
         }
       }
     }

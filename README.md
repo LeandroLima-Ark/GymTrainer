@@ -4,6 +4,8 @@ Aplicação de treinos em português, pensada para consulta pelo celular durante
 
 ## Páginas
 
+O [site de produção](https://gymtrainer-vercel.vercel.app) usa o deploy da branch `main`. O [aviso de privacidade](https://gymtrainer-vercel.vercel.app/privacidade) fica disponível sem login.
+
 | Rota | O que você encontra |
 | --- | --- |
 | `/` | Treino de hoje pela data local do aparelho, com exercícios, séries, repetições e fotos disponíveis. |
@@ -42,7 +44,7 @@ O GymTrainer usa o fluxo OAuth do [Supabase com Google](https://supabase.com/doc
 2. No [Google Auth Platform](https://console.cloud.google.com/auth/overview), selecione ou crie um projeto. Configure **Branding** com o nome GymTrainer e o e-mail de suporte. Para uma conta pessoal, selecione **External** em **Audience** e adicione sua conta de teste se estiver em **Testing**. Em **Data Access**, confira os escopos `openid`, `userinfo.email` e `userinfo.profile`.
 3. Em **Clients → Create client**, escolha **Web application**. Em **Authorized JavaScript origins**, informe a origem do GymTrainer em produção, sem caminho ou barra final. Para desenvolvimento, inclua também `http://localhost:3000`. Em **Authorized redirect URIs**, cole a **Callback URL** do Supabase.
 4. Crie o cliente e copie o **Client ID** e o **Client Secret** para o provedor Google no Supabase. Habilite o provedor e salve. Mantenha o segredo apenas no painel do provedor.
-6. Em **Authentication → URL Configuration**, confira o domínio de produção em **Site URL** e a raiz com barra final em **Redirect URLs**. O app volta para a raiz da origem usada no login. Se estiver testando localmente, autorize também `http://localhost:3000/`.
+5. Em **Authentication → URL Configuration**, confira o domínio de produção em **Site URL** e a raiz com barra final em **Redirect URLs**. O app volta para a raiz da origem usada no login. Se estiver testando localmente, autorize também `http://localhost:3000/`.
 6. Teste **Continuar com o Google** usando o mesmo e-mail verificado da conta existente para acessar os treinos anteriores. Se ainda tiver um perfil anônimo, conclua a vinculação por e-mail no aparelho original antes de entrar com o Google.
 
 ## Rodar localmente
@@ -65,8 +67,8 @@ Abra [localhost:3000](http://localhost:3000). Para verificar o código, execute 
 - Com o app aberto, o envio recomeça quando a conexão volta. Se fechou a aba, abra o app novamente no mesmo navegador e domínio com a mesma conta. Não limpe os dados do site enquanto houver pendências. O site precisa de internet para carregar pela primeira vez e para autenticar. A fila não executa com a aba fechada.
 - A tela inicial consulta os registros da segunda-feira até hoje para sugerir a próxima ficha. O calendário busca o mês em exibição e abrir um exercício consulta somente sua última sessão compatível. A exportação e a comparação de arquivos de importação consultam o histórico completo sob demanda.
 - As séries contam quando todas as etapas têm repetições ou tempo acima de zero. A opção de carga anterior preenche apenas pesos vazios da última sessão compatível. Consulte os resultados em datas passadas pelo calendário.
-- Para migrar, use o mesmo aparelho, navegador e domínio dos registros antigos. Em **Perfil → Minha conta e backups**, confira a conta, escolha **Revisar registros antigos deste navegador** e confirme a prévia. A migração preserva os originais e sinaliza itens sem correspondência.
-- Para recuperar os dados de uma conta verificada em outro aparelho, entre pelo link da mesma conta. Para uma cópia manual, use **Exportar JSON** e **Restaurar arquivo JSON**. A prévia permite escolher quais valores prevalecem em conflitos. Se houver conflito no envio de uma série, escolha se deseja manter o exercício deste aparelho ou a versão do banco.
+- A leitura de registros antigos sem identificação de conta está disponível somente no ambiente de desenvolvimento. No site público, importe apenas arquivos próprios.
+- Para recuperar os dados de uma conta verificada em outro aparelho, entre pelo link da mesma conta. Para uma cópia manual, use **Exportar séries em JSON** e **Restaurar séries em JSON**. A prévia permite escolher quais valores prevalecem em conflitos. Se houver conflito no envio de uma série, escolha se deseja manter o exercício deste aparelho ou a versão do banco.
 - Para verificar a instalação, salve 12,5 kg e 10 repetições, recarregue e confira o calendário. No acesso por link, verifique em outro navegador se a mesma conta recupera os valores e se uma segunda conta tem histórico próprio. Importe o mesmo arquivo duas vezes e confira que a segunda prévia informa zero alterações.
 
 ## Ajustar a semana
@@ -90,6 +92,14 @@ O catálogo usa 873 entradas com foto do [Free Exercise DB](https://github.com/y
 - Edite nomes, séries, unidades e metas em [weekly-workouts.ts](src/data/weekly-workouts.ts). Mantenha o identificador de cada exercício ao renomeá-lo e acrescente a grafia antiga aos aliases de [backup.ts](src/lib/backup.ts). Cada registro salva os dados do exercício na data da sessão.
 - Para adicionar uma foto, coloque o JPEG em [public/exercises](public/exercises) e associe o identificador do exercício ao nome do arquivo, sem a extensão, em [src/data/exercise-photos.ts](src/data/exercise-photos.ts). As fotos vêm do [Free Exercise DB](https://github.com/yuhonas/free-exercise-db), com exceção do leg press horizontal, ilustrado com um quadro do [vídeo do CDC em domínio público](https://commons.wikimedia.org/wiki/File:Muscle_Strengthening_at_the_Gym_-_Seated_Leg_Press.webm).
 - A função `workoutForDate` em [weekly-workouts.ts](src/data/weekly-workouts.ts) seleciona o treino por data e alterna as semanas A/B.
+
+## Verificar uma publicação
+
+1. Confirme o commit na Vercel e execute `node scripts/check-production.mjs` com Node 24. O teste consulta as rotas, os cabeçalhos, o manifesto e as dimensões dos ícones, sem criar contas.
+2. Em um perfil de navegador isolado, entre com uma conta externa autorizada para teste. Monte uma ficha, registre uma série, finalize o cronômetro e confira a sincronização em outro aparelho. Saia e confirme que outra conta começa sem esses registros.
+3. Para links de acesso fora da equipe, configure [SMTP de produção](https://supabase.com/docs/guides/auth/auth-smtp) no Supabase e teste o recebimento e o retorno ao domínio. Não publique as credenciais SMTP.
+4. Verifique avisos de segurança e consumo no Supabase. As versões de séries ficam no mesmo banco. Mantenha cópias independentes e teste a recuperação fora de produção.
+5. Em Perfil, **Baixar meus dados** reúne séries, versões, fichas e intervalos sincronizados para consulta. Para solicitações recebidas em contato.arkno@gmail.com, verifique a titularidade antes de qualquer alteração. A exclusão de conta é manual. Nunca solicite tokens ou senha.
 
 ## Publicar pelo navegador
 
