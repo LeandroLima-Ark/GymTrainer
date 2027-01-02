@@ -38,10 +38,10 @@ export function WeekPlan() {
     <div className="plan-links">
       <Link href="/exercicios/ficha">Definir treino da semana <span aria-hidden="true">→</span></Link>
     </div>
-    {plan?.days.some(Boolean) && <p className="mb-4 text-center text-sm text-indigo-200">
+    {plan?.days.some(Boolean) && <p className="mb-4 text-center text-sm text-highlight">
       Ficha personalizada · {plan.until ? "até " + displayDate(dateKey(offsetDate(new Date(plan.until + "T00:00:00"), -1))) : "sem data final"}
     </p>}
-    {plans.some(entry => entry.start === tomorrow) && <p role="status" className="mb-4 text-center text-sm text-indigo-200">
+    {plans.some(entry => entry.start === tomorrow) && <p role="status" className="mb-4 text-center text-sm text-highlight">
       Nova ficha a partir de amanhã · {displayDate(tomorrow)}
     </p>}
     <section className="week-summary" aria-label="Progresso semanal">
@@ -96,7 +96,7 @@ export function WeekPlan() {
                 <span>{exercise.name}</span><span>{exercise.prescription}</span>
               </li>)}</ul>
             </section>)}
-            {alternate && <details className="py-3 text-sm text-indigo-200">
+            {alternate && <details className="py-3 text-sm text-highlight">
               <summary>Próxima terça · {alternate.title}</summary>
               <ul>{alternate.groups[0].items.map(exercise => <li key={exercise.id}>
                 <span>{exercise.name}</span><span>{exercise.prescription}</span>

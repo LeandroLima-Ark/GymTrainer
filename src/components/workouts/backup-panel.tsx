@@ -52,11 +52,11 @@ export function BackupPanel({ owner, disabled, restore }: Props) {
   return (
     <div className="space-y-3">
       <CloudBackups owner={owner} disabled={disabled || busy} restore={restore} />
-      <button className="min-h-11 rounded-lg bg-slate-700 px-3" disabled={disabled || busy} onClick={() => load(downloadBackup)}>
+      <button className="min-h-11 rounded-lg bg-zinc-700 px-3" disabled={disabled || busy} onClick={() => load(downloadBackup)}>
         Exportar JSON
       </button>
       <fieldset disabled={disabled || busy} className="grid min-w-0 gap-3 disabled:opacity-60">
-        <button className="min-h-11 rounded-lg border border-slate-600" onClick={() => {
+        <button className="min-h-11 rounded-lg border border-zinc-600" onClick={() => {
           try {
             const result = readLegacy(localStorage);
             review(result.logs, result.skipped);
@@ -66,7 +66,7 @@ export function BackupPanel({ owner, disabled, restore }: Props) {
           }
         }}>Revisar registros antigos deste navegador</button>
         <label>Restaurar arquivo JSON
-          <input type="file" accept=".json,application/json" className="block w-full py-2 file:mr-2 file:rounded file:bg-slate-700 file:p-2"
+          <input type="file" accept=".json,application/json" className="block w-full py-2 file:mr-2 file:rounded file:bg-zinc-700 file:p-2"
             onChange={async event => {
               const file = event.target.files?.[0];
               if (!file) return;
@@ -87,7 +87,7 @@ export function BackupPanel({ owner, disabled, restore }: Props) {
                 const incoming = preview[key];
                 const current = logs[key];
                 return (
-                  <div key={key} className="border-t border-slate-700 pt-2">
+                  <div key={key} className="border-t border-zinc-700 pt-2">
                     <strong>{displayDate(incoming.date)} · {incoming.exercise.name}</strong>
                     {current && <p>Atual — {current.rows.map(row => describeRow(row, current.exercise)).join(" / ")}</p>}
                     {incoming.rows.map((row, index) => (
@@ -108,7 +108,7 @@ export function BackupPanel({ owner, disabled, restore }: Props) {
                 ))}
               </fieldset>
             )}
-            <button className="min-h-11 rounded-lg bg-white text-slate-950 disabled:opacity-50"
+            <button className="min-h-11 rounded-lg bg-white text-zinc-950 disabled:opacity-50"
               disabled={!count || (!!conflicts.length && replace === undefined)}
               onClick={async () => {
                 try {

@@ -61,7 +61,7 @@ export function LogProvider({ children }: { children: ReactNode }) {
 function SetupNotice() {
   const [message, setMessage] = useState("");
   return (
-    <div className="mx-auto px-4 pt-3 text-center text-sm text-slate-300">
+    <div className="mx-auto px-4 pt-3 text-center text-sm text-zinc-300">
       <p>Modo de consulta. Configure o Supabase para registrar as séries.</p>
       <button className="min-h-11 underline" onClick={() => {
         try {
@@ -110,7 +110,7 @@ function JournalProvider({ user, children }: { user: User; children: ReactNode }
           <h2 id="account-title" className="text-xl font-bold">Minha conta e backups</h2>
           <button aria-label="Fechar perfil" className="size-11 text-2xl" onClick={() => profile.current?.close()}>×</button>
         </div>
-        <p className="break-all text-indigo-200">{user.email}</p>
+        <p className="break-all text-highlight">{user.email}</p>
         <p>Seus treinos são salvos automaticamente na sua conta.</p>
         <InstallApp />
         <BackupPanel owner={user.id} restore={restore} disabled={disabled} />
@@ -122,7 +122,7 @@ function JournalProvider({ user, children }: { user: User; children: ReactNode }
           }}>Sair deste aparelho</button>
       </dialog>
       {sync.conflict && first ? (
-        <div role="alert" className="mx-auto max-w-lg rounded-xl bg-slate-800 p-4 text-sm">
+        <div role="alert" className="mx-auto max-w-lg rounded-xl bg-zinc-800 p-4 text-sm">
           <p>Outra sessão alterou {(first.after ?? first.before)?.exercise.name} em {displayDate(first.date)}.
             Escolha qual versão manter para esse exercício.</p>
           {[false, true].map(local => <button key={String(local)} className="min-h-11 px-2 underline"
@@ -131,7 +131,7 @@ function JournalProvider({ user, children }: { user: User; children: ReactNode }
           </button>)}
         </div>
       ) : sync.localError || sync.waiting || !sync.online ? (
-        <div role="status" className="mx-auto max-w-lg px-4 pt-3 text-center text-sm text-indigo-200">
+        <div role="status" className="mx-auto max-w-lg px-4 pt-3 text-center text-sm text-highlight">
           {sync.localError ? "Falha no armazenamento local. Verifique os valores e o espaço disponível."
             : sync.dirty ? "Alterações neste aparelho. Envio automático quando a conexão voltar."
             : "Sem sincronização. Os dados podem estar desatualizados."}

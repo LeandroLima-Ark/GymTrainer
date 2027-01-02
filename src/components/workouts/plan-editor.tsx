@@ -69,7 +69,7 @@ function Editor({ start, current, started }: { started: boolean; start: string; 
   }
 
   return <>
-    {started && <p className="mb-3 text-sm text-indigo-200">Você já registrou séries hoje. A nova ficha começa amanhã.</p>}
+    {started && <p className="mb-3 text-sm text-highlight">Você já registrou séries hoje. A nova ficha começa amanhã.</p>}
     <section className="week-summary">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><span className="eyebrow">Início</span><strong className="block text-xl">{displayDate(start)}</strong></div>
@@ -105,18 +105,18 @@ function Editor({ start, current, started }: { started: boolean; start: string; 
           <option value="rest">Descanso</option>
         </select>
       </label>
-      {!custom && <p className="mt-3 text-sm text-slate-300">Edite para personalizar apenas este dia.{index === 1 && " Ao editar, a terça passará a repetir a mesma ficha."}</p>}
+      {!custom && <p className="mt-3 text-sm text-zinc-300">Edite para personalizar apenas este dia.{index === 1 && " Ao editar, a terça passará a repetir a mesma ficha."}</p>}
       {!off && <label className="mt-4 block">Nome do treino
         <input value={day.title} maxLength={80} onChange={e => change({ ...day, title: e.target.value })} />
       </label>}
       <div className="my-4 flex flex-wrap items-center justify-between gap-1">
         <strong>{day.items.length} exercícios</strong>
-        {!!day.items.length && <button className="min-h-11 text-sm text-indigo-200" onClick={() =>
+        {!!day.items.length && <button className="min-h-11 text-sm text-highlight" onClick={() =>
           change({ title: "", rest: false, items: [] })}>Começar do zero</button>}
       </div>
       <button className="primary" disabled={day.items.length >= 40} onClick={() => setPicker(true)}>+ Adicionar exercícios</button>
       {splitActivities(day.items).map(group => <section key={group.title} className="mt-5">
-        <h3 className="mb-2 font-semibold text-indigo-200">{group.title} · {group.items.length}</h3>
+        <h3 className="mb-2 font-semibold text-highlight">{group.title} · {group.items.length}</h3>
         <ul>
           {group.items.map(item => <PlanItem key={item.id} item={item}
             change={updated => change({ ...day, items: day.items.map(value => value === item ? updated : value) })}
@@ -131,7 +131,7 @@ function Editor({ start, current, started }: { started: boolean; start: string; 
     <div className="save-plan">
       {error && <p role="alert" className="mb-2 text-sm text-rose-200">{error}</p>}
       <button className="primary" disabled={saving} onClick={submit}>{saving ? "Salvando…" : "Salvar semana"}</button>
-      <p className="mt-2 text-center text-xs text-slate-300">
+      <p className="mt-2 text-center text-xs text-zinc-300">
         {!owner && "Salvo apenas neste navegador. "}
         {days.some(Boolean) ? "Semana fixa, sem antecipar treinos pendentes." : "Todos os dias seguem a ficha padrão."}
       </p>

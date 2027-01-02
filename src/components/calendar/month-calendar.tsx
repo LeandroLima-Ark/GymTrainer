@@ -24,22 +24,22 @@ export function MonthCalendar({ date, today, onSelect }: CalendarProps) {
   const weekCount = Math.ceil((firstWeekday + lastDay) / 7);
 
   return (
-    <div className="calendar-panel rounded-3xl border border-slate-800 bg-slate-900 px-2 pb-3 pt-2 text-white shadow-lg sm:px-4">
+    <div className="calendar-panel rounded-3xl border border-zinc-800 bg-zinc-900 px-2 pb-3 pt-2 text-white shadow-lg sm:px-4">
       <table className="w-full table-fixed text-center text-sm tabular-nums">
         <caption className="px-0 sm:px-2 pb-3 pt-1">
-          <div className="flex items-center justify-between gap-1 flex-wrap border-b border-slate-800 pb-3">
-            <span className="text-left text-base sm:text-lg font-semibold tracking-tight capitalize">{date.toLocaleDateString("pt-BR", { month: "long" })} <span className="font-normal text-slate-400">{year}</span></span>
-            <div className="flex items-center rounded-full border border-slate-700 bg-slate-900">
-              <button type="button" aria-label="Mês anterior" className="size-11 rounded-full text-xl hover:bg-slate-800" onClick={() => onSelect(new Date(year, month - 1, 1))}>‹</button>
-              <button type="button" className="min-h-11 px-1 text-sm font-medium text-slate-200 hover:text-white" onClick={() => onSelect(today)}>Hoje</button>
-              <button type="button" aria-label="Próximo mês" className="size-11 rounded-full text-xl hover:bg-slate-800" onClick={() => onSelect(new Date(year, month + 1, 1))}>›</button>
+          <div className="flex items-center justify-between gap-1 flex-wrap border-b border-zinc-800 pb-3">
+            <span className="text-left text-base sm:text-lg font-semibold tracking-tight capitalize">{date.toLocaleDateString("pt-BR", { month: "long" })} <span className="font-normal text-zinc-400">{year}</span></span>
+            <div className="flex items-center rounded-full border border-zinc-700 bg-zinc-900">
+              <button type="button" aria-label="Mês anterior" className="size-11 rounded-full text-xl hover:bg-zinc-800" onClick={() => onSelect(new Date(year, month - 1, 1))}>‹</button>
+              <button type="button" className="min-h-11 px-1 text-sm font-medium text-zinc-200 hover:text-white" onClick={() => onSelect(today)}>Hoje</button>
+              <button type="button" aria-label="Próximo mês" className="size-11 rounded-full text-xl hover:bg-zinc-800" onClick={() => onSelect(new Date(year, month + 1, 1))}>›</button>
             </div>
           </div>
         </caption>
         <thead>
           <tr>
             {weekdays.map((weekday) => (
-              <th key={weekday} scope="col" className="pb-1 text-xs font-medium text-slate-400">
+              <th key={weekday} scope="col" className="pb-1 text-xs font-medium text-zinc-400">
                 {weekday}
               </th>
             ))}
@@ -83,7 +83,7 @@ export function MonthCalendar({ date, today, onSelect }: CalendarProps) {
         <span data-state="done">Completo</span><span data-state="partial">Parcial</span><span data-state="rest">Descanso</span>
       </div>
       <p className="month-summary">{sessions.length} {sessions.length === 1 ? "dia" : "dias"} com treino · {series} {series === 1 ? "série" : "séries"}</p>
-      <a href="#selected-workout" className="mt-2 flex min-h-11 items-center justify-center rounded-xl bg-slate-800 font-semibold text-sm text-indigo-200 lg:hidden">
+      <a href="#selected-workout" className="mt-2 flex min-h-11 items-center justify-center rounded-xl bg-zinc-800 font-semibold text-sm text-highlight lg:hidden">
         Ver treino de {date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ↓
       </a>
     </div>

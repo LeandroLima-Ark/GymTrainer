@@ -105,7 +105,7 @@ export function PlanProvider({ owner, children }: { owner?: string; children: Re
 
   if (!store) return <p role="status" className="p-6 text-center">Carregando ficha…</p>;
   return <Context.Provider value={{ plans: store.plans, save }}>
-    {(warning || store.pending.length > 0) && <div role="status" className="mx-auto px-4 pt-3 text-center text-sm text-indigo-200">
+    {(warning || store.pending.length > 0) && <div role="status" className="mx-auto px-4 pt-3 text-center text-sm text-highlight">
       {warning || "Ficha salva no aparelho. Sincronização pendente."}
       <button className="ml-2 min-h-11 underline" onClick={() => setReload(value => value + 1)}>Tentar novamente</button>
     </div>}

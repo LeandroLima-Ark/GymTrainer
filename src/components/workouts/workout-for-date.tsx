@@ -17,7 +17,7 @@ function ExerciseSummary({ exercise, compact }: { exercise: Exercise; compact: b
       <ExercisePhoto id={exercise.id} compact={compact} />
       <span className="min-w-0 break-words">
         <span className="block font-semibold">{exercise.name}</span>
-        <span className="mt-1 block text-sm text-slate-300">{exercise.prescription}</span>
+        <span className="mt-1 block text-sm text-zinc-300">{exercise.prescription}</span>
       </span>
     </>
   );
@@ -27,7 +27,7 @@ function RecordedSets({ log }: { log: Log }) {
   return (
     <li className="py-3">
       <div className="flex items-center gap-3"><ExerciseSummary exercise={log.exercise} compact /></div>
-      <ul className="mt-2 text-sm text-slate-300">
+      <ul className="mt-2 text-sm text-zinc-300">
         {log.rows.map((row, i) => (
           <li key={i} className="flex flex-wrap justify-between gap-1 py-1">
             <span>{rowLabel(log.exercise, i)}</span>
@@ -66,15 +66,15 @@ export function WorkoutForDate({ date, layout = "home", canLog = layout === "hom
   const extra = records.filter(log => !plannedIds.includes(log.exercise.id));
 
   return (
-    <section className={agenda ? "overflow-hidden rounded-3xl border border-slate-800 bg-slate-900" : "mx-auto max-w-3xl"}>
+    <section className={agenda ? "overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900" : "mx-auto max-w-3xl"}>
       <header className={agenda ? "session compact" : "session"}>
         <p className="eyebrow">{scheduled.day} · {date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}</p>
         <h2>{title}</h2>
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-zinc-300">
           {workout.rest && exercises.length > 0 && "Descanso ativo · Opcional · "}
           {exercises.length ? [exercises.length + " exercícios", workout.duration].filter(Boolean).join(" · ") : "Dia livre para recuperação"}
         </p>
-        {switched && <p className="mt-3 text-sm font-semibold text-indigo-100">
+        {switched && <p className="mt-3 text-sm font-semibold text-red-100">
           {records.length ? "Ficha de " : choices[day] ? "Escolha de " : "Retomar · "}{workout.day.toLowerCase()}
         </p>}
         {editable && !records.length && choose && (
@@ -98,12 +98,12 @@ export function WorkoutForDate({ date, layout = "home", canLog = layout === "hom
       </header>
       {today !== null && date.getTime() <= today && <ActivityTimer key={day} day={day} today={isToday} />}
       {extra.length > 0 ? (
-        <ul className="divide-y divide-slate-800 px-4">
+        <ul className="divide-y divide-zinc-800 px-4">
           {extra.map(log => <RecordedSets key={log.exercise.id} log={log} />)}
         </ul>
       ) : null}
       {workout.groups.map(group => (
-        <div key={group.title} className={agenda ? "border-t border-slate-800 px-3 py-3" : "mb-6"}>
+        <div key={group.title} className={agenda ? "border-t border-zinc-800 px-3 py-3" : "mb-6"}>
           {group.title && <h3 className="mb-3 text-lg font-bold">{group.title}</h3>}
           <ul className={agenda ? "grid gap-3" : "grid items-start gap-3"}>
             {group.items.map(exercise => {
@@ -122,7 +122,7 @@ export function WorkoutForDate({ date, layout = "home", canLog = layout === "hom
                   {editable ? (
                     <ExerciseLog key={day + workout.source} log={log} showRows={agenda}>{content}</ExerciseLog>
                   ) : (
-                    <div className="flex items-center gap-3 rounded-xl bg-slate-900 p-3">{content}</div>
+                    <div className="flex items-center gap-3 rounded-xl bg-zinc-900 p-3">{content}</div>
                   )}
                 </li>
               );

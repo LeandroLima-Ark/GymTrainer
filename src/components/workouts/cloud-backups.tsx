@@ -63,15 +63,15 @@ export function CloudBackups({ owner, disabled, restore }: Props) {
     }
   }
 
-  return <details className="rounded-xl border border-slate-600 p-3">
+  return <details className="rounded-xl border border-zinc-600 p-3">
     <summary className="py-1 font-semibold">Recuperar backup automático</summary>
     <fieldset disabled={disabled || busy} className="mt-3 grid min-w-0 gap-3">
       <label>Data do treino
-        <input className="block min-h-11 w-full rounded-lg bg-slate-950 px-2" type="date" value={day}
+        <input className="block min-h-11 w-full rounded-lg bg-zinc-950 px-2" type="date" value={day}
           onChange={event => { clear(); setDay(event.target.value); }} />
       </label>
-      <button className="min-h-11 rounded-lg bg-slate-700" disabled={!day} onClick={search}>Buscar versões</button>
-      {!!versions.length && <select className="min-h-11 w-full min-w-0 rounded-lg bg-slate-950" aria-label="Versão do exercício"
+      <button className="min-h-11 rounded-lg bg-zinc-700" disabled={!day} onClick={search}>Buscar versões</button>
+      {!!versions.length && <select className="min-h-11 w-full min-w-0 rounded-lg bg-zinc-950" aria-label="Versão do exercício"
         value={selected} onChange={event => { setSelected(event.target.value); setMessage(""); }}>
         <option value="">Escolha uma versão</option>
         {versions.map(version => <option key={version.id} value={version.id}>
@@ -82,7 +82,7 @@ export function CloudBackups({ owner, disabled, restore }: Props) {
         <strong>{log.exercise.name}</strong>
         <p>{log.rows.map(row => describeRow(row, log.exercise)).join(" / ")}</p>
         <p>Esta versão substituirá todas as séries desse exercício no dia escolhido.</p>
-        <button className="min-h-11 rounded-lg bg-indigo-200 font-semibold text-slate-950" onClick={recover}>Confirmar restauração</button>
+        <button className="min-h-11 rounded-lg bg-action font-semibold text-white" onClick={recover}>Confirmar restauração</button>
       </>}
     </fieldset>
     <p role="status">{busy ? "Aguarde…" : message}</p>

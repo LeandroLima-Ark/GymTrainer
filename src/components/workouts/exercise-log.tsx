@@ -23,10 +23,10 @@ function LogField({ label, value, decimal, onChange }: FieldProps) {
   }
 
   return (
-    <label className="min-w-0 text-sm text-slate-300">
+    <label className="min-w-0 text-sm text-zinc-300">
       {label}
       <input
-        className="mt-1 block min-h-11 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 text-base text-white"
+        className="mt-1 block min-h-11 w-full rounded-lg border border-zinc-600 bg-zinc-950 px-3 text-base text-white"
         type="text"
         inputMode={decimal ? "decimal" : "numeric"}
         value={text}
@@ -85,7 +85,7 @@ export function ExerciseLog({ log, children, showRows }: LogProps) {
         {children}
         <span className="ml-auto shrink-0 text-center text-xs">
           <span className="record-action block rounded-lg px-2 py-2 font-semibold">{open ? "Fechar" : progress === exercise.sets ? "✓ Editar" : "Registrar"}</span>
-          <span className="mt-1 block text-slate-300">{progress} de {exercise.sets} séries</span>
+          <span className="mt-1 block text-zinc-300">{progress} de {exercise.sets} séries</span>
         </span>
       </button>
       {showRows && !open && rows.some(row => row.amount !== null || row.kg !== null) && (
@@ -95,10 +95,10 @@ export function ExerciseLog({ log, children, showRows }: LogProps) {
           ))}
         </ul>
       )}
-      <div hidden={!open} id={panelId} className="space-y-4 border-t border-slate-700 p-3">
+      <div hidden={!open} id={panelId} className="space-y-4 border-t border-zinc-700 p-3">
         {historyError && <p className="text-sm">Não foi possível consultar a última sessão.</p>}
         {previous && (
-          <div className="rounded-lg bg-slate-950 p-3 text-sm text-slate-300">
+          <div className="rounded-lg bg-zinc-950 p-3 text-sm text-zinc-300">
             <p className="mb-1 font-semibold text-white">Última sessão · {displayDate(previous.date)}</p>
             {previous.rows.map((row, i) => (
               <p key={i}>{rowLabel(previous.exercise, i)} — {describeRow(row, previous.exercise)}</p>

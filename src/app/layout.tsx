@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { LogProvider } from "@/components/workouts/log-provider";
+import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#080f20",
+  themeColor: "#101012",
   viewportFit: "cover",
 };
 

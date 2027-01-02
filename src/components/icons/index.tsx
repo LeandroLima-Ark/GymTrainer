@@ -31,6 +31,10 @@ export function DumbbellIcon() {
   );
 }
 
+export function PulseIcon() {
+  return <svg {...iconProps}><path d="M2 12h5l3-9 4 18 3-9h5" /></svg>;
+}
+
 export function HomeIcon() {
   return <svg {...iconProps}><path d="M3 10 12 3l9 7v10H15v-6H9v6H3z"/></svg>;
 }

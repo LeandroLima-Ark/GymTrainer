@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DumbbellIcon, PulseIcon } from "@/components/icons";
 import { activities, duration, elapsed, labels, span, type Interval } from "@/lib/activities";
 import { dateKey, displayDate } from "@/lib/logs";
 import { useJournal } from "./log-provider";
@@ -54,7 +55,7 @@ export function ActivityTimer({ day, today }: { day: string; today: boolean }) {
         const on = running?.activity === kind;
         const name = labels[kind];
         return <div key={kind} className="clock" data-kind={kind} data-running={on}>
-          <h4>{name}</h4>
+          <h4>{kind === "training" ? <DumbbellIcon /> : <PulseIcon />}{name}</h4>
           <div role="timer" aria-label={"Duração de " + name} className="my-1 text-xl font-semibold tabular-nums sm:text-2xl">
             {duration(totals[kind])}
           </div>
@@ -64,7 +65,7 @@ export function ActivityTimer({ day, today }: { day: string; today: boolean }) {
         </div>;
       })}
     </div>
-    {rows.length > 0 && <details className="mt-2 text-sm text-slate-300">
+    {rows.length > 0 && <details className="mt-2 text-sm text-zinc-300">
       <summary className="py-3">Horários de início e fim ({rows.length})</summary>
       {rows.map(row => <div key={row.id} className="flex flex-wrap justify-between gap-1 py-1 tabular-nums">
         <span>{labels[row.activity]}</span>
@@ -73,7 +74,7 @@ export function ActivityTimer({ day, today }: { day: string; today: boolean }) {
         <span>{duration(span(row.started_at, Date.parse(row.ended_at)))}</span>
       </div>)}
     </details>}
-    {today && <p className="mt-2 text-xs text-slate-300" role="status">
+    {today && <p className="mt-2 text-xs text-zinc-300" role="status">
       {!owner ? "Tempos salvos apenas neste navegador." : store?.pending.length
         ? "Tempo salvo no aparelho. Sincronização pendente." : running ? "O tempo será sincronizado ao finalizar." : ""}
     </p>}

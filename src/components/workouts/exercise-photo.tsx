@@ -11,7 +11,7 @@ export function ExercisePhoto({ id, compact }: { id: string; compact: boolean })
   const local = exercisePhotos[id];
   const folder = folders[id];
   if (!local && !folder) return null;
-  if (failed === id) return <span className="w-16 shrink-0 text-center text-xs text-slate-400">Sem foto</span>;
+  if (failed === id) return <span className="w-16 shrink-0 text-center text-xs text-zinc-400">Sem foto</span>;
   return <Image
     src={local ? "/exercises/" + local + ".jpg" : source + encodeURIComponent(folder) + "/0.jpg"}
     alt="" width={112} height={88} unoptimized={!local}

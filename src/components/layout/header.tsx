@@ -1,15 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { CalendarIcon, DumbbellIcon, HomeIcon, ProfileIcon } from "@/components/icons";
 
 export function Brand() {
   return <span className="brand">
-    <svg width="35" height="30" viewBox="0 0 35 30" fill="currentColor" aria-hidden="true">
-      <path d="M0 25 9 5h6L6 25zm10 0L21 1h6L16 25zm10 0 7-15h6l-7 15z"/>
-    </svg>
-    GymTrainer
+    <Image src="/icons/gymtrainer-192.png?v=2" alt="" width={36} height={36} unoptimized />
+    <span>Gym<span>Trainer</span></span>
   </span>;
 }
 

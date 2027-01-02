@@ -61,7 +61,7 @@ function CalendarView({ selected, day, setSelection }: {
 
   return (
     <HistoryScope records={records ?? {}} onEdit={remember}>
-      {owner && <p role="status" className="mb-2 text-center text-sm text-slate-300">
+      {owner && <p role="status" className="mb-2 text-center text-sm text-zinc-300">
         {!online ? "Histórico parcial sem conexão." : error ?
           <button className="min-h-11 underline" onClick={() => setReload(n => n + 1)}>Falha ao consultar o mês. Tentar novamente</button>
           : !records ? "Consultando histórico…" : null}

@@ -9,7 +9,7 @@ export function PlanItem({ item, change, remove }: Props) {
     const suffix = unit === "reps" || !value.trim() ? "" : unit === "seconds" ? " s" : " min";
     change({ ...item, sets, unit, prescription: sets + "×" + value + suffix });
   }
-  return <li className="border-t border-slate-700 py-4">
+  return <li className="border-t border-zinc-700 py-4">
     <div className="flex items-center gap-3">
       <ExercisePhoto id={item.id} compact />
       <strong className="min-w-0 flex-1 break-words text-sm">{item.name}</strong>
