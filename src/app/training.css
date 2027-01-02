@@ -1,3 +1,22 @@
+.activity-timer {
+  margin: 0 0 20px; padding: 16px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 20px;
+}
+.compact + .activity-timer { margin: 12px; padding: 10px; }
+.clock {
+  display: flex; flex-direction: column; text-align: center;
+  padding: 12px 6px 7px; border: 1px solid transparent; border-radius: 14px;
+  background: #192946; --clock-color: #b4c8ff;
+}
+.clock[data-kind=cardio] { --clock-color: #77e4cb; background: #10323b; }
+.clock[data-running=true] { border-color: var(--clock-color); }
+.clock h4 { font-size: 13px; font-weight: 700; color: var(--clock-color); }
+.clock button {
+  margin-top: auto; min-height: 46px; border-radius: 10px; padding: 6px;
+  background: var(--clock-color); color: #08152c; font-size: 14px; font-weight: 700;
+}
+.clock button:disabled { opacity: .48; }
+
 .routine-actions, .plan-links {
   display: flex;
   align-items: center;

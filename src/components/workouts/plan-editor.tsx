@@ -10,6 +10,7 @@ import { offsetDate } from "@/lib/training-week";
 import { useJournal } from "./log-provider";
 import { usePlans } from "./plan-provider";
 import { PlanItem } from "./plan-item";
+import { splitActivities } from "@/lib/activities";
 import { ExercisePicker } from "./exercise-picker";
 
 export function PlanEditor() {
@@ -114,11 +115,14 @@ function Editor({ start, current, started }: { started: boolean; start: string; 
           change({ title: "", rest: false, items: [] })}>Começar do zero</button>}
       </div>
       <button className="primary" disabled={day.items.length >= 40} onClick={() => setPicker(true)}>+ Adicionar exercícios</button>
-      <ul className="mt-4">
-        {day.items.map(item => <PlanItem key={item.id} item={item}
-          change={updated => change({ ...day, items: day.items.map(value => value === item ? updated : value) })}
-          remove={() => change({ ...day, items: day.items.filter(value => value !== item) })} />)}
-      </ul>
+      {splitActivities(day.items).map(group => <section key={group.title} className="mt-5">
+        <h3 className="mb-2 font-semibold text-indigo-200">{group.title} · {group.items.length}</h3>
+        <ul>
+          {group.items.map(item => <PlanItem key={item.id} item={item}
+            change={updated => change({ ...day, items: day.items.map(value => value === item ? updated : value) })}
+            remove={() => change({ ...day, items: day.items.filter(value => value !== item) })} />)}
+        </ul>
+      </section>)}
     </section>
     {picker && <ExercisePicker items={day.items} close={() => setPicker(false)} add={added => {
       change({ title: off ? "Meu treino" : day.title, rest: off ? false : day.rest, items: [...day.items, ...added] });

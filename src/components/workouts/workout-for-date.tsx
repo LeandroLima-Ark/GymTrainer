@@ -1,4 +1,6 @@
 import { ExercisePhoto } from "./exercise-photo";
+import { ActivityTimer } from "./activity-timer";
+import { activityOf, labels, activities } from "@/lib/activities";
 import { useLocalDay } from "@/hooks/use-local-day";
 import { sessionFor, suggestedRoutine, trainingWeek } from "@/lib/training-week";
 import type { Exercise } from "@/data/weekly-workouts";
@@ -52,11 +54,15 @@ export function WorkoutForDate({ date, layout = "home", canLog = layout === "hom
   const editable = canLog && update;
   const plannedIds = workout.groups.flatMap(group => group.items.map(item => item.id));
   const exercises = workout.groups.flatMap(group => group.items);
-  const total = exercises.reduce((sum, exercise) => sum + (logs[day + ":" + exercise.id]?.exercise.sets ?? exercise.sets), 0);
-  const done = exercises.reduce((sum, exercise) => {
-    const log = logs[day + ":" + exercise.id];
-    return sum + (log ? completed(log) : 0);
-  }, 0);
+  const sections = activities.map(kind => {
+    const items = exercises.filter(item => activityOf(item) === kind);
+    const total = items.reduce((sum, item) => sum + (logs[day + ":" + item.id]?.exercise.sets ?? item.sets), 0);
+    const done = items.reduce((sum, item) => {
+      const log = logs[day + ":" + item.id];
+      return sum + (log ? completed(log) : 0);
+    }, 0);
+    return { kind, done, total };
+  }).filter(section => section.total);
   const extra = records.filter(log => !plannedIds.includes(log.exercise.id));
 
   return (
@@ -65,8 +71,8 @@ export function WorkoutForDate({ date, layout = "home", canLog = layout === "hom
         <p className="eyebrow">{scheduled.day} · {date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}</p>
         <h2>{title}</h2>
         <p className="text-sm text-slate-300">
-          {workout.rest && total > 0 && "Descanso ativo · Opcional · "}
-          {total ? [exercises.length + " exercícios", workout.duration].filter(Boolean).join(" · ") : "Dia livre para recuperação"}
+          {workout.rest && exercises.length > 0 && "Descanso ativo · Opcional · "}
+          {exercises.length ? [exercises.length + " exercícios", workout.duration].filter(Boolean).join(" · ") : "Dia livre para recuperação"}
         </p>
         {switched && <p className="mt-3 text-sm font-semibold text-indigo-100">
           {records.length ? "Ficha de " : choices[day] ? "Escolha de " : "Retomar · "}{workout.day.toLowerCase()}
@@ -83,13 +89,14 @@ export function WorkoutForDate({ date, layout = "home", canLog = layout === "hom
             {switched && <button onClick={() => choose(day, day)}>Seguir a ficha do dia</button>}
           </div>
         )}
-        {canLog && total > 0 && (
-          <div className="progress">
-            <span>{done} de {total} séries</span><strong>{Math.round(done / total * 100)}%</strong>
-            <progress aria-label="Séries concluídas" value={done} max={total} />
+        {canLog && sections.map(({ kind, done, total }) => (
+          <div className="progress" key={kind}>
+            <span>{labels[kind]} · {done} de {total} séries</span><strong>{Math.round(done / total * 100)}%</strong>
+            <progress aria-label={labels[kind] + " · séries concluídas"} value={done} max={total} />
           </div>
-        )}
+        ))}
       </header>
+      {today !== null && date.getTime() <= today && <ActivityTimer key={day} day={day} today={isToday} />}
       {extra.length > 0 ? (
         <ul className="divide-y divide-slate-800 px-4">
           {extra.map(log => <RecordedSets key={log.exercise.id} log={log} />)}

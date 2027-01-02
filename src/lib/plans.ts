@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { splitActivities, activityOf } from "./activities";
 import { workoutForDate } from "../data/weekly-workouts";
 import { dateKey, exerciseSchema } from "./logs";
 
@@ -35,7 +36,8 @@ export function scheduledWorkout(date: Date, plans: Plan[]) {
   const original = workoutForDate(date);
   const day = planAt(plans, dateKey(date))?.days[(date.getDay() + 6) % 7];
   return day ? {
-    day: original.day, title: day.title, rest: day.rest, duration: undefined,
-    groups: day.items.length ? [{ title: "", items: day.items }] : [],
+    day: original.day, title: day.title, duration: undefined,
+    rest: day.rest || day.items.every(item => activityOf(item) === "cardio"),
+    groups: splitActivities(day.items),
   } : original;
 }

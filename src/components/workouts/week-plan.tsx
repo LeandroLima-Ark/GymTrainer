@@ -22,7 +22,10 @@ export function WeekPlan() {
   const week = trainingWeek(today, plans);
   const plan = planAt(plans, key);
   const tomorrow = dateKey(offsetDate(today, 1));
-  const sessions = week.map(item => sessionFor(offsetDate(start, item.index), logs, plans));
+  const sessions = week.map(item => {
+    const session = sessionFor(offsetDate(start, item.index), logs, plans);
+    return { ...session, complete: session.routine.rest ? session.complete : session.trainingComplete };
+  });
   const active = sessions.find(item => item.day === key)!;
   const target = active.records.length ? active.routine.source : choices[key] ??
     (weekStart === week[0].source ? suggestedRoutine(today, logs, plans).source : key);
@@ -46,7 +49,7 @@ export function WeekPlan() {
       <h2>{completed} de {required.length} treinos completos</h2>
       <div className="week-meter" aria-hidden="true">
         {required.map(item => {
-          const done = sessions.filter(entry => entry.records.length && entry.routine.source === item.source);
+          const done = sessions.filter(entry => entry.hasTraining && entry.routine.source === item.source);
           return <span key={item.source} data-state={done.some(entry => entry.complete) ? "done" : done.length ? "partial" : "empty"} />;
         })}
       </div>

@@ -15,6 +15,10 @@ A semana iniciada em 7 de dezembro de 2026 é a referência do ciclo de pernas. 
 
 ## Configurar o Supabase
 
+Para adicionar o cronômetro a uma instalação anterior, aplique uma vez a [migração dos períodos de atividade](supabase/migrations/20270102100159_workout_intervals.sql). Ela já foi aplicada ao projeto GymTrainer em produção.
+
+Na tela **Hoje**, inicie e finalize treino e cardio separadamente. Apenas um contador fica ativo por vez neste aparelho. O início fica salvo no navegador e o tempo decorre mesmo com o app fechado. Ao finalizar, a sessão entra na fila de sincronização da conta. Sem internet, reabra o app conectado para concluir o envio se ele estiver fechado. Os períodos são somados na data de início, inclusive quando atravessam a meia-noite. Consulte os horários selecionando essa data no calendário. Os tempos não alteram as séries registradas nem entram no JSON de backup das séries.
+
 1. No **SQL Editor** do projeto Supabase, execute uma vez a [migração completa](supabase/migrations/202612170001_workout_logs.sql). Ela cria a tabela `workout_logs`, o isolamento por usuário (RLS) e a função de gravação transacional.
 2. Execute uma vez a [migração de backups](supabase/migrations/202612260001_workout_backups.sql) no **SQL Editor**. Se já instalou a primeira migração, execute somente a segunda. Ela copia os registros existentes e cria um gatilho para os próximos salvamentos.
 3. Execute a [migração de retenção](supabase/migrations/202612260002_limit_workout_backups.sql). Se já executou as duas primeiras, rode apenas esta. Ela mantém as três cópias mais recentes por usuário, data e exercício, exclui as versões excedentes e cria um índice para consultar a última sessão. Os registros principais ficam intactos.

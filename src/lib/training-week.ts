@@ -1,4 +1,5 @@
 import { scheduledWorkout, planAt, type Plan } from "./plans";
+import { activityOf } from "./activities";
 import { completed, dateKey, type Logs } from "./logs";
 
 export function offsetDate(date: Date, offset: number) {
@@ -30,12 +31,19 @@ export function sessionFor(date: Date, logs: Logs, plans: Plan[] = []) {
     ?? week.find(item => records.some(log => log.title === item.title))
     ?? planned;
   const exercises = routine.groups.flatMap(group => group.items);
+  const training = exercises.filter(item => activityOf(item) === "training");
   const total = exercises.reduce((sum, item) => sum + (logs[day + ":" + item.id]?.exercise.sets ?? item.sets), 0);
   const done = exercises.reduce((sum, item) => {
     const log = logs[day + ":" + item.id];
     return sum + (log ? completed(log) : 0);
   }, 0);
-  return { day, routine, planned, records, total, done, complete: total > 0 && done === total };
+  const hasTraining = records.some(log => activityOf(log.exercise) === "training");
+  const trainingComplete = training.length > 0 && training.every(item => {
+    const log = logs[day + ":" + item.id];
+    return log && completed(log) === log.exercise.sets;
+  });
+  return { day, routine, planned, records, total, done, hasTraining, trainingComplete,
+    complete: total > 0 && done === total };
 }
 
 // A recorded session stays on its actual date. Catch-up never crosses Sunday.
@@ -49,7 +57,7 @@ export function suggestedRoutine(today: Date, logs: Logs, plans: Plan[] = []) {
   let next = planned.index - 1;
   for (let i = 0; i < planned.index; i++) {
     const session = sessionFor(offsetDate(today, i - planned.index), logs, plans);
-    if (!session.records.length || session.routine.rest) continue;
+    if (!session.hasTraining || session.routine.rest) continue;
     used.add(session.routine.index);
     // Doing a future session early must not discard the rest of the week.
     next = Math.min(i, session.routine.index) + 1;
